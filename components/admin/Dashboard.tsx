@@ -340,7 +340,17 @@ export default function Dashboard() {
               Flagged only
             </label>
           </div>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by recipient name…" className="field mt-3" />
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by recipient name…" className="field" />
+            <a
+              href="/api/admin/export"
+              download
+              className="btn-ghost shrink-0 whitespace-nowrap py-2.5"
+              title="Download every letter (all statuses) as a spreadsheet backup"
+            >
+              ⬇ Download all letters (CSV)
+            </a>
+          </div>
 
           {error && <p className="mt-4 rounded-xl bg-berry/10 px-4 py-3 font-sans text-sm font-semibold text-berry">{error}</p>}
 

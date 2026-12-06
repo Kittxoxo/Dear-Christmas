@@ -31,7 +31,7 @@ export default function TreeView({ name, slug, shareUrl, ornaments, exists }: Pr
   useEffect(() => {
     const id = setInterval(() => {
       if (!document.hidden && open === null) router.refresh();
-    }, 45_000);
+    }, 120_000);
     return () => clearInterval(id);
   }, [router, open]);
 

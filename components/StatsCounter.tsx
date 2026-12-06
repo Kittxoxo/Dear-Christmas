@@ -33,7 +33,7 @@ function Stat({ value, label }: { value: number; label: string }) {
   );
 }
 
-/** Community counter. Refreshes every 20 seconds so it stays live. */
+/** Community counter. Refreshes every 90 seconds (and whenever the page is reopened). */
 export default function StatsCounter({ initial }: { initial: PublicStats }) {
   const [stats, setStats] = useState(initial);
   useEffect(() => {
@@ -46,8 +46,13 @@ export default function StatsCounter({ initial }: { initial: PublicStats }) {
         /* offline */
       }
     };
-    const id = setInterval(load, 20_000);
-    return () => clearInterval(id);
+    const id = setInterval(load, 90_000);
+    const onVisible = () => !document.hidden && load();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, []);
 
   return (
