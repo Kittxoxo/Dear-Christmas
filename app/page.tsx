@@ -1,11 +1,8 @@
 import Link from "next/link";
 import ChristmasTree from "@/components/ChristmasTree";
-import MessageOfTheDay from "@/components/MessageOfTheDay";
 import SearchBox from "@/components/SearchBox";
-import Fox from "@/components/Fox";
 import Snowfall from "@/components/Snowfall";
 import StatsCounter from "@/components/StatsCounter";
-import SurpriseLetter from "@/components/SurpriseLetter";
 import { OrnamentIcon } from "@/components/Ornament";
 import { COUNCIL_SHORT, UNIVERSITY } from "@/lib/constants";
 import { ORNAMENT_COLOR_KEYS, ORNAMENT_TYPES, seeded } from "@/lib/ornaments";
@@ -114,22 +111,6 @@ export default async function Home() {
             </li>
           ))}
         </ol>
-      </section>
-
-      {/* ── Message of the day ───────────────────────────── */}
-      <section className="mx-auto max-w-4xl px-5 pt-24 sm:px-8">
-        <MessageOfTheDay />
-      </section>
-
-      {/* ── Random letter discovery ──────────────────────── */}
-      <section className="mx-auto max-w-4xl px-5 pt-24 text-center sm:px-8" id="surprise">
-        <Fox className="mx-auto mb-2 h-20 w-20" />
-        <p className="eyebrow">A little Christmas surprise</p>
-        <h2 className="mt-3 font-serif text-4xl font-semibold italic text-forest sm:text-5xl">Open a letter from the archive</h2>
-        <p className="mx-auto mt-4 max-w-xl font-sans text-ink/70">Peek at the kindness being shared across the School of Computing. Every surprise is a real letter, approved by the council.</p>
-        <div className="mt-8">
-          <SurpriseLetter />
-        </div>
       </section>
 
     </>
