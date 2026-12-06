@@ -48,7 +48,7 @@ export default async function Home() {
   return (
     <>
       {/* ── Hero ───────────────────────────────────────────── */}
-      <section className="relative overflow-hidden">
+      <section className="relative z-20">
         <div className="night absolute inset-x-3 top-2 bottom-0 rounded-[40px] sm:inset-x-6" aria-hidden="true" />
         <div className="absolute inset-x-3 top-2 bottom-0 overflow-hidden rounded-[40px] sm:inset-x-6">
           <Snowfall />
@@ -91,7 +91,7 @@ export default async function Home() {
       </section>
 
       {/* ── Community counter ─────────────────────────────── */}
-      <section className="relative z-10 mx-auto -mt-2 max-w-5xl px-5 pt-12 sm:px-8">
+      <section className="relative z-0 mx-auto -mt-2 max-w-5xl px-5 pt-12 sm:px-8">
         <p className="mb-4 text-center font-serif text-lg italic text-forest/80">The School of Computing, glowing a little brighter:</p>
         <StatsCounter initial={stats} />
       </section>
