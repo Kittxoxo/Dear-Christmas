@@ -49,25 +49,8 @@ export function treeSvgDataUri(ornaments: { color: OrnamentColor }[]): string {
 }
 
 /** Story-image tree: no fox, decorated in the council's orange and white (plus a little gold and red). */
-/** Story-image tree: no fox and no ornaments, just lights, an orange star and orange-and-white gifts. */
+/** Story-image tree: a plain tree with an orange star and orange-and-white gifts. */
 export function storyTreeSvgDataUri(): string {
-  // two garlands of warm lights
-  const lights = [
-    [150, 225, 260],
-    [305, 385, 420],
-  ]
-    .map(([y]) => {
-      const pts = Array.from({ length: 9 }, (_, k) => {
-        const t = (k + 0.5) / 9;
-        const hw = 60 + (y - 150) * 0.55;
-        const x = 200 - hw + 2 * hw * t;
-        const yy = y + Math.sin(t * Math.PI) * 26 + t * 14;
-        const col = k % 2 === 0 ? "#FFF4D6" : "#F7B267";
-        return `<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="3" fill="${col}"/>`;
-      }).join("");
-      return pts;
-    })
-    .join("");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" width="400" height="520">
     <circle cx="200" cy="52" r="40" fill="#F08A2C" opacity=".28"/>
     <ellipse cx="200" cy="474" rx="188" ry="22" fill="#fff"/>
@@ -76,7 +59,6 @@ export function storyTreeSvgDataUri(): string {
     <polygon points="200,170 346,356 54,356" fill="#2A6147"/>
     <polygon points="200,108 312,268 88,268" fill="#2F6B4F"/>
     <polygon points="200,60 274,186 126,186" fill="#3C7C5B"/>
-    ${lights}
     <rect x="96" y="440" width="44" height="32" rx="3" fill="#F08A2C"/><rect x="114" y="440" width="8" height="32" fill="#fff"/><rect x="96" y="452" width="44" height="7" fill="#fff"/>
     <rect x="262" y="446" width="38" height="26" rx="3" fill="#fff"/><rect x="277" y="446" width="8" height="26" fill="#F08A2C"/><rect x="262" y="455" width="38" height="7" fill="#F08A2C"/>
     <polygon points="200,28 208,46 227,46 212,57 218,76 200,65 182,76 188,57 173,46 192,46" fill="#F7B267" stroke="#B83A12" stroke-width="1.2"/>
