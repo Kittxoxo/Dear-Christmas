@@ -4,7 +4,6 @@ import GetLinkCard from "@/components/GetLinkCard";
 import SearchBox from "@/components/SearchBox";
 import Snowfall from "@/components/Snowfall";
 import StatsCounter from "@/components/StatsCounter";
-import { OrnamentIcon } from "@/components/Ornament";
 import { COUNCIL_SHORT, UNIVERSITY } from "@/lib/constants";
 import { ORNAMENT_COLOR_KEYS, ORNAMENT_TYPES, seeded } from "@/lib/ornaments";
 import { getStats } from "@/lib/public-data";
@@ -24,22 +23,22 @@ const STEPS = [
   {
     title: "Write a letter",
     body: "Choose someone from the School of Computing and tell them what they meant to you this year. No name needed.",
-    ornament: { type: "heart", color: "berry", seed: 11 },
+    emoji: "💌",
   },
   {
     title: "The council takes a look",
     body: "CSC-SOC elves read every letter first, so every tree stays kind, safe and free of personal info.",
-    ornament: { type: "bell", color: "gold", seed: 22 },
+    emoji: "🧝",
   },
   {
     title: "An ornament appears",
     body: "Once approved, your letter becomes a one-of-a-kind ornament hanging on their very own Christmas tree.",
-    ornament: { type: "star", color: "gold", seed: 33 },
+    emoji: "🎄",
   },
   {
     title: "They find their tree",
     body: "They search their name, open each ornament and read every letter. Then they can share their tree.",
-    ornament: { type: "fox", color: "berry", seed: 44 },
+    emoji: "🦊",
   },
 ] as const;
 
@@ -112,8 +111,8 @@ export default async function Home() {
           {STEPS.map((s, i) => (
             <li key={s.title} className="card relative px-6 pb-7 pt-10 text-center">
               <span className="absolute left-5 top-4 font-serif text-5xl font-semibold italic text-gold/40">{i + 1}</span>
-              <div className="mx-auto w-fit">
-                <OrnamentIcon type={s.ornament.type} color={s.ornament.color} seed={s.ornament.seed} uid={`step-${i}`} size={56} />
+              <div className="text-5xl leading-none" role="img" aria-hidden="true">
+                {s.emoji}
               </div>
               <h3 className="mt-3 font-serif text-xl font-semibold text-forest">{s.title}</h3>
               <p className="mt-2 font-sans text-[15px] leading-relaxed text-ink/70">{s.body}</p>
