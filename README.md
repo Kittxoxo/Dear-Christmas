@@ -1,4 +1,4 @@
-# 🎄 Dear Christmas: The School of Computing Christmas Ornament Project
+# 🎄 Project: Unsent Letters: The School of Computing Christmas Ornament Project
 
 *A little letter, a little light, a lot of love.*
 

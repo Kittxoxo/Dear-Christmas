@@ -5,7 +5,7 @@ import { ORNAMENT_COLORS } from "@/lib/ornaments";
 import { getTree } from "@/lib/public-data";
 import { slotFor } from "@/lib/treeLayout";
 
-export const alt = "A Christmas tree on Dear Christmas";
+export const alt = "A Christmas tree on Project: Unsent Letters";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const dynamic = "force-dynamic";
@@ -51,7 +51,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: "linear-gradient(180deg,#1F4D3A 0%,#0E261D 100%)", color: "#FBF6EC", fontFamily: "serif" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 0 0 80px", width: 720 }}>
-          <div style={{ fontSize: 26, letterSpacing: 6, color: "#E6CD94", textTransform: "uppercase" }}>Dear Christmas · HAU CSC-SOC</div>
+          <div style={{ fontSize: 26, letterSpacing: 6, color: "#E6CD94", textTransform: "uppercase" }}>Project: Unsent Letters · HAU CSC-SOC</div>
           <div style={{ fontSize: 34, marginTop: 28, color: "#FBF6EC", opacity: 0.85 }}>A Christmas tree for</div>
           <div style={{ fontSize: name.length > 18 ? 76 : 104, fontStyle: "italic", fontWeight: 700, lineHeight: 1.02, marginTop: 6 }}>{name}</div>
           <div style={{ fontSize: 36, marginTop: 28, color: "#E6CD94" }}>{count > 0 ? SHARE_MESSAGE : "This tree is waiting for its first ornament."}</div>

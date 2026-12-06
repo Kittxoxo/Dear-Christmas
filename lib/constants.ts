@@ -1,4 +1,4 @@
-export const SITE_NAME = "Dear Christmas";
+export const SITE_NAME = "Project: Unsent Letters";
 export const COUNCIL_NAME = "School of Computing College Student Council";
 export const COUNCIL_SHORT = "HAU CSC-SOC";
 export const UNIVERSITY = "Holy Angel University";

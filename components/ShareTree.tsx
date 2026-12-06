@@ -27,7 +27,7 @@ export default function ShareTree({ url, name }: { url: string; name: string }) 
     };
   }, [open]);
 
-  const text = `${SHARE_MESSAGE} 🎄 ${name}'s Christmas tree on Dear Christmas`;
+  const text = `${SHARE_MESSAGE} 🎄 ${name}'s Christmas tree on Project: Unsent Letters`;
   const fbAppId = process.env.NEXT_PUBLIC_FB_APP_ID;
   const enc = encodeURIComponent;
 

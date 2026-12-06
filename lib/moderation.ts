@@ -102,7 +102,7 @@ export const FLAG_LABELS: Record<FlagKind, string> = {
 export function writerHint(text: string): string | null {
   const kinds = new Set(scanText(text).map((m) => m.kind));
   if (kinds.has("threat") || kinds.has("harassment"))
-    return "Some words here might hurt. Letters on Dear Christmas are for kindness, so the council may not publish this one.";
+    return "Some words here might hurt. Letters on Project: Unsent Letters are for kindness, so the council may not publish this one.";
   if (kinds.has("profanity")) return "A few words might not make it past the council's elves. Want to soften them?";
   if (kinds.has("personal-info"))
     return "It looks like your letter includes personal details (like a number, email, handle or address). For everyone's safety, please leave those out.";

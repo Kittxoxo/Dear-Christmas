@@ -142,7 +142,7 @@ export default function WriteForm({ initialTo = "" }: { initialTo?: string }) {
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link href={`/tree/${success.recipient.slug}`} className="btn-forest">
-                Visit {success.recipient.name.split(" ")[0]}&apos;s tree 🎄
+                Visit {success.recipient.name.split(" ")[0]}&apos;s tree
               </Link>
               <button type="button" onClick={reset} className="btn-ghost">
                 Write another letter
@@ -192,7 +192,7 @@ export default function WriteForm({ initialTo = "" }: { initialTo?: string }) {
           {touched && !nameCheck.ok ? (
             <p className="text-berry">{nameCheck.error}</p>
           ) : picked ? (
-            <p className="text-forest">✓ Adding an ornament to {picked.name}&apos;s tree ({picked.count} already hanging)</p>
+            <p className="text-forest">Adding an ornament to {picked.name}&apos;s tree ({picked.count} already hanging)</p>
           ) : nearMatch ? (
             <p className="text-ink/70">
               Did you mean{" "}
@@ -209,7 +209,7 @@ export default function WriteForm({ initialTo = "" }: { initialTo?: string }) {
               ? Otherwise a new tree will be planted for “{to.trim()}”.
             </p>
           ) : nameCheck.ok ? (
-            <p className="text-ink/50">A brand-new tree will be planted for “{to.trim()}”. 🌱</p>
+            <p className="text-ink/50">A brand-new tree will be planted for “{to.trim()}”.</p>
           ) : null}
         </div>
 
@@ -241,19 +241,18 @@ export default function WriteForm({ initialTo = "" }: { initialTo?: string }) {
               {content.length} / {LETTER_MAX}
             </p>
           </div>
-          {hint && <p className="fade-in mt-3 rounded-2xl border border-gold/40 bg-gold/10 px-4 py-3 font-sans text-sm text-ink/80">💡 {hint}</p>}
+          {hint && <p className="fade-in mt-3 rounded-2xl border border-gold/40 bg-gold/10 px-4 py-3 font-sans text-sm text-ink/80">{hint}</p>}
         </div>
 
         {/* Anonymity + send */}
         <div className="mt-8 flex flex-col items-center gap-4 border-t border-dashed border-[#E2D2AF] pt-6 sm:flex-row sm:justify-between">
-          <p className="flex items-start gap-2 font-sans text-sm text-ink/70">
-            <span aria-hidden="true">🕊️</span>
+          <p className="font-sans text-sm text-ink/70">
             <span>
               Your letter is <strong>anonymous</strong>. We never ask for your name, and nothing about you is shown or stored with it.
             </span>
           </p>
           <button type="submit" disabled={submitting || (touched && !canSend)} className="btn-primary w-full shrink-0 sm:w-auto">
-            {submitting ? "Wrapping it up…" : "Send my letter ✉️"}
+            {submitting ? "Wrapping it up…" : "Send my letter"}
           </button>
         </div>
         {serverError && <p className="fade-in mt-4 rounded-2xl bg-berry/10 px-4 py-3 text-center font-sans text-sm font-semibold text-berry">{serverError}</p>}

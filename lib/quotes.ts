@@ -1,4 +1,4 @@
-// Original short messages written for Dear Christmas.
+// Original short messages written for Project: Unsent Letters.
 export const DAILY_MESSAGES = [
   "The smallest thank-you can be the brightest light on someone's tree.",
   "Kindness is the one gift that grows every time it is given.",

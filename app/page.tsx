@@ -54,15 +54,18 @@ export default async function Home() {
           <Snowfall />
         </div>
 
-        <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-8 pb-16 pt-14 text-cream sm:px-12 lg:grid-cols-[1.05fr_1fr] lg:gap-2 lg:pb-10 lg:pt-10">
+        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-6 px-8 pb-16 pt-14 text-cream sm:px-12 lg:grid-cols-[1.05fr_1fr] lg:gap-2 lg:pb-10 lg:pt-10">
           <div className="rise relative z-10 text-center lg:text-left">
             <p className="eyebrow !text-gold-light">
               🦊 {COUNCIL_SHORT} · {UNIVERSITY}
             </p>
-            <h1 className="mt-4 font-serif text-6xl font-semibold italic leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
-              Dear
-              <br />
-              Christmas,
+            <h1 className="mt-4 font-serif font-semibold italic leading-[0.95] tracking-tight">
+              <span className="block font-sans text-lg font-bold not-italic uppercase tracking-[0.3em] text-gold-light sm:text-xl">Project:</span>
+              <span className="mt-2 block text-6xl sm:text-7xl lg:text-8xl">
+                Unsent
+                <br />
+                Letters
+              </span>
             </h1>
             <p className="mt-5 font-hand text-3xl text-gold-light sm:text-4xl">Hang a little gratitude on someone&apos;s tree.</p>
             <p className="mx-auto mt-5 max-w-lg font-sans text-[17px] leading-relaxed text-cream/85 lg:mx-0">
