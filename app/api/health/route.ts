@@ -11,8 +11,6 @@ export async function GET() {
   const env = {
     SUPABASE_URL: !!(process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL),
     SUPABASE_SECRET_KEY: !!(process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY),
-    ADMIN_SESSION_SECRET: (process.env.ADMIN_SESSION_SECRET ?? "").length >= 32,
-    RATE_LIMIT_SALT: !!process.env.RATE_LIMIT_SALT,
     NEXT_PUBLIC_SITE_URL: !!process.env.NEXT_PUBLIC_SITE_URL,
   };
 

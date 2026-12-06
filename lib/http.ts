@@ -43,7 +43,7 @@ export function clientIp(req: Request): string {
 
 /** Salted one-way hash; the raw IP is never stored. */
 export function hashKey(value: string): string {
-  const salt = process.env.RATE_LIMIT_SALT ?? process.env.ADMIN_SESSION_SECRET ?? "dear-christmas";
+  const salt = process.env.RATE_LIMIT_SALT ?? process.env.ADMIN_SESSION_SECRET ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY ?? "dear-christmas";
   return crypto.createHmac("sha256", salt).update(value).digest("hex").slice(0, 40);
 }
 

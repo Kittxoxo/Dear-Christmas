@@ -14,8 +14,11 @@ export interface AdminSession {
 
 function secret(): string {
   const s = process.env.ADMIN_SESSION_SECRET;
-  if (!s || s.length < 32) throw new Error("ADMIN_SESSION_SECRET must be set to at least 32 characters.");
-  return s;
+  if (s && s.length >= 32) return s;
+  // No separate secret set: derive one from the Supabase server key (never leaves the server).
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
+  if (!key) throw new Error("ADMIN_SESSION_SECRET or SUPABASE_SECRET_KEY must be set.");
+  return crypto.createHash("sha256").update(`dear-christmas-admin-session:${key}`).digest("hex");
 }
 
 function sign(payload: string): string {
