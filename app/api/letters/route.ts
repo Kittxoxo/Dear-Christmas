@@ -1,0 +1,98 @@
+import { CATEGORIES, LETTER_MAX, LETTER_MIN, type Category } from "@/lib/constants";
+import { db } from "@/lib/db";
+import { error, json, rateLimit, readJson, UUID_RE } from "@/lib/http";
+import { flagKinds } from "@/lib/moderation";
+import { displayName, normalizeName, slugify, validateRecipientName } from "@/lib/names";
+import { assignOrnament } from "@/lib/ornaments";
+
+export const dynamic = "force-dynamic";
+
+interface Body {
+  recipient?: unknown;
+  category?: unknown;
+  content?: unknown;
+  clientToken?: unknown;
+  startedAt?: unknown;
+  website?: unknown; // honeypot: real people never see or fill this field
+}
+
+/**
+ * POST /api/letters — anonymous letter submission.
+ * The letter is stored as PENDING. It only appears on a tree after a council admin approves it.
+ * Nothing about the sender (name, IP, device) is stored with the letter.
+ */
+export async function POST(req: Request) {
+  const body = await readJson<Body>(req);
+  if (!body) return error("We couldn't read that letter. Please try again.");
+
+  // Honeypot: pretend everything went fine so bots learn nothing.
+  if (typeof body.website === "string" && body.website.trim() !== "") {
+    return json({ ok: true, pending: true, recipient: { name: "", slug: "" }, ornament: { type: "bauble", color: "gold", seed: 1 } });
+  }
+
+  // Validation (mirrors the browser checks)
+  const name = validateRecipientName(body.recipient);
+  if (!name.ok) return error(name.error);
+
+  const content = typeof body.content === "string" ? body.content.replace(/\r\n/g, "\n").replace(/\n{4,}/g, "\n\n\n").trim() : "";
+  if (content.length < LETTER_MIN) return error(`Your letter needs at least ${LETTER_MIN} characters.`);
+  if (content.length > LETTER_MAX) return error(`Letters can be up to ${LETTER_MAX} characters.`);
+
+  let category: Category | null = null;
+  if (body.category !== undefined && body.category !== null && body.category !== "") {
+    if (typeof body.category !== "string" || !(CATEGORIES as readonly string[]).includes(body.category))
+      return error("Please choose one of the listed categories.");
+    category = body.category as Category;
+  }
+
+  if (typeof body.clientToken !== "string" || !UUID_RE.test(body.clientToken))
+    return error("Please refresh the page and try again.");
+
+  if (typeof body.startedAt === "number" && Date.now() - body.startedAt < 3000)
+    return error("That was quick! Take a breath and try sending again.", 429);
+
+  // Rate limiting: 5 letters per 10 minutes, 30 per day, per device/network.
+  const burst = await rateLimit(req, "letter-10m", 600, 5);
+  const daily = burst && (await rateLimit(req, "letter-day", 86_400, 30));
+  if (!burst || !daily)
+    return error("You've sent a lot of kindness already! Please wait a little before sending another letter.", 429);
+
+  const normalized = normalizeName(name.value);
+  const ornament = assignOrnament(category);
+
+  const { data, error: err } = await db().rpc("submit_letter", {
+    p_display_name: displayName(name.value),
+    p_normalized: normalized,
+    p_slug: slugify(normalized),
+    p_category: category,
+    p_content: content,
+    p_ornament_type: ornament.type,
+    p_ornament_color: ornament.color,
+    p_ornament_seed: ornament.seed,
+    p_flags: flagKinds(`${name.value}\n${content}`),
+    p_client_token: body.clientToken,
+  });
+
+  if (err || !data || !Array.isArray(data) || data.length === 0) {
+    console.error("submit_letter failed", err?.message);
+    return error("Our elves dropped your letter. Please try again in a moment.", 500);
+  }
+
+  const row = data[0] as {
+    recipient_name: string;
+    slug: string;
+    ornament_type: string;
+    ornament_color: string;
+    ornament_seed: number;
+    duplicate: boolean;
+  };
+
+  // Note: the letter id is NOT returned, so a sender can't later be linked to an ornament.
+  return json({
+    ok: true,
+    pending: true,
+    duplicate: row.duplicate,
+    recipient: { name: row.recipient_name, slug: row.slug },
+    ornament: { type: row.ornament_type, color: row.ornament_color, seed: row.ornament_seed },
+  });
+}
