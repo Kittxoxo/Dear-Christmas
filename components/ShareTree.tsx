@@ -69,7 +69,7 @@ export default function ShareTree({ url, name }: { url: string; name: string }) 
         More ways to share
       </button>
       {open && (
-        <div className="fade-in absolute left-1/2 top-full z-40 mt-3 w-72 -translate-x-1/2 rounded-2xl border border-[#E8DCC3] bg-[#FFFCF5] p-2 text-left shadow-card">
+        <div className="fade-in absolute bottom-full left-1/2 z-40 mb-3 w-72 -translate-x-1/2 rounded-2xl border border-[#E8DCC3] bg-[#FFFCF5] p-2 text-left shadow-card">
           <p className="px-3 pb-2 pt-1 font-sans text-xs text-ink/60">Anyone with this link can see the approved letters on this tree. Senders always stay anonymous.</p>
           <button type="button" onClick={copy} className={item}>
             <span className="text-lg" aria-hidden="true">🔗</span>
