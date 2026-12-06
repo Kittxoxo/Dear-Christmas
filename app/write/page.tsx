@@ -27,15 +27,12 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
       <section id="privacy" className="mx-auto mt-16 max-w-3xl scroll-mt-24">
         <div className="grid gap-4 sm:grid-cols-3">
           {[
-            { icon: "🕊️", title: "Always anonymous", body: "No sender names, no accounts. Recipients and visitors never see who wrote a letter." },
-            { icon: "🔎", title: "Reviewed with care", body: "Council admins approve each letter first. Hurtful letters, threats and personal info never go up." },
-            { icon: "🎄", title: "One letter, one ornament", body: "Every approved letter becomes exactly one ornament on the recipient's tree." },
+            { title: "Always anonymous", body: "No sender names, no accounts. Recipients and visitors never see who wrote a letter." },
+            { title: "Reviewed with care", body: "Council admins approve each letter first. Hurtful letters, threats and personal info never go up." },
+            { title: "One letter, one ornament", body: "Every approved letter becomes exactly one ornament on the recipient's tree." },
           ].map((c) => (
             <div key={c.title} className="card px-5 py-6 text-center">
-              <div className="text-3xl" aria-hidden="true">
-                {c.icon}
-              </div>
-              <h2 className="mt-2 font-serif text-lg font-semibold text-forest">{c.title}</h2>
+              <h2 className="font-serif text-lg font-semibold text-forest">{c.title}</h2>
               <p className="mt-1 font-sans text-sm text-ink/70">{c.body}</p>
             </div>
           ))}
