@@ -74,9 +74,14 @@ export default async function Home() {
             </p>
 
             <div className="mx-auto mt-8 flex max-w-lg flex-col gap-4 lg:mx-0">
-              <Link href="/write" className="btn-primary w-full py-4 text-base sm:w-fit">
-                <span aria-hidden="true">✉️</span> Write a Letter
-              </Link>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Link href="/write" className="btn-primary w-full py-4 text-base sm:w-fit">
+                  <span aria-hidden="true">✉️</span> Write a Letter
+                </Link>
+                <Link href="/letters" className="btn w-full bg-cream/10 py-4 text-base text-cream ring-1 ring-cream/30 hover:bg-cream/20 sm:w-fit">
+                  See all letters
+                </Link>
+              </div>
               <div>
                 <p className="mb-2 font-sans text-xs font-bold uppercase tracking-[0.2em] text-cream/60">Find your Christmas tree</p>
                 <SearchBox />

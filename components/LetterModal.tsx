@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { fetchJson } from "@/lib/fetch-json";
 import LetterCard, { type LetterContent } from "./LetterCard";
 
@@ -15,6 +15,7 @@ export default function LetterModal({
   total,
   onClose,
   onNavigate,
+  extra,
 }: {
   letterId: string;
   recipientName: string;
@@ -22,6 +23,7 @@ export default function LetterModal({
   total: number;
   onClose: () => void;
   onNavigate: (index: number) => void;
+  extra?: ReactNode;
 }) {
   const [letter, setLetter] = useState<LetterContent | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -93,7 +95,8 @@ export default function LetterModal({
               letter={letter}
               to={recipientName}
               footer={
-                <div className="flex items-center justify-between font-sans text-sm text-ink/60">
+                <div>
+                  <div className="flex items-center justify-between font-sans text-sm text-ink/60">
                   <button
                     onClick={() => onNavigate(index - 1)}
                     disabled={index === 0}
@@ -111,6 +114,8 @@ export default function LetterModal({
                   >
                     Next →
                   </button>
+                  </div>
+                  {extra && <div className="mt-3 flex justify-center">{extra}</div>}
                 </div>
               }
             />

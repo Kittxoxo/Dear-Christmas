@@ -10,6 +10,9 @@ export default function Header() {
           <span className="whitespace-nowrap font-serif text-base font-semibold italic tracking-tight text-forest sm:text-2xl">Project: Unsent Letters</span>
         </Link>
         <div className="flex items-center gap-1 font-sans text-[13px] font-semibold sm:gap-2 sm:text-sm">
+          <Link href="/letters" className="hidden whitespace-nowrap rounded-full px-2.5 py-2 text-forest transition hover:bg-forest/5 md:inline-block md:px-4">
+            All letters
+          </Link>
           <Link href="/find" className="hidden whitespace-nowrap rounded-full px-2.5 py-2 text-forest transition hover:bg-forest/5 sm:inline-block sm:px-4">
             Find a tree
           </Link>

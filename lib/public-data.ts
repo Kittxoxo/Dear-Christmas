@@ -83,3 +83,49 @@ export async function getRecentTrees(limit = 12): Promise<{ recipient_name: stri
     return [];
   }
 }
+
+export interface WallLetter {
+  id: string;
+  type: OrnamentData["type"];
+  color: OrnamentData["color"];
+  seed: number;
+  approvedAt: string;
+  recipient: { name: string; slug: string };
+}
+
+/** Approved letters only, newest approval first (for the "All letters" wall). */
+export async function getRecentLetters(page = 0, pageSize = 48): Promise<{ letters: WallLetter[]; hasMore: boolean }> {
+  const supabase = db();
+  const from = page * pageSize;
+  const { data: rows, error } = await supabase
+    .from("public_ornaments")
+    .select("letter_id, recipient_id, ornament_type, ornament_color, ornament_seed, approved_at")
+    .order("approved_at", { ascending: false })
+    .order("letter_id", { ascending: false })
+    .range(from, from + pageSize); // one extra row tells us if there's another page
+  if (error) throw new Error(error.message);
+
+  const list = (rows ?? []) as Record<string, unknown>[];
+  const hasMore = list.length > pageSize;
+  const pageRows = list.slice(0, pageSize);
+  const ids = Array.from(new Set(pageRows.map((r) => r.recipient_id as string)));
+  const names = new Map<string, { name: string; slug: string }>();
+  if (ids.length) {
+    const { data: recips } = await supabase.from("recipients").select("recipient_id, recipient_name, slug").in("recipient_id", ids);
+    for (const r of (recips ?? []) as Record<string, string>[]) names.set(r.recipient_id, { name: r.recipient_name, slug: r.slug });
+  }
+
+  return {
+    hasMore,
+    letters: pageRows
+      .filter((r) => names.has(r.recipient_id as string))
+      .map((r) => ({
+        id: r.letter_id as string,
+        type: safeType(r.ornament_type as string),
+        color: safeColor(r.ornament_color as string),
+        seed: r.ornament_seed as number,
+        approvedAt: r.approved_at as string,
+        recipient: names.get(r.recipient_id as string)!,
+      })),
+  };
+}
