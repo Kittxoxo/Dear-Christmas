@@ -6,7 +6,6 @@ import { useCallback, useEffect, useState } from "react";
 import type { OrnamentData } from "@/lib/ornaments";
 import ChristmasTree from "./ChristmasTree";
 import LetterModal from "./LetterModal";
-import MusicToggle from "./MusicToggle";
 import ShareTree from "./ShareTree";
 
 interface Props {
@@ -73,7 +72,6 @@ export default function TreeView({ name, slug, shareUrl, ornaments, exists }: Pr
         <Link href={`/write?to=${encodeURIComponent(name)}`} className="btn bg-cream text-forest hover:-translate-y-0.5 hover:bg-white">
           <span aria-hidden="true">✍️</span> {count > 0 ? `Add an ornament for ${name.split(" ")[0]}` : `Write the first letter`}
         </Link>
-        <MusicToggle />
       </div>
 
       {count === 0 && (

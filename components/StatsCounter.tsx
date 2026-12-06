@@ -23,13 +23,10 @@ function useCountUp(target: number) {
   return value;
 }
 
-function Stat({ value, label, icon }: { value: number; label: string; icon: string }) {
+function Stat({ value, label }: { value: number; label: string }) {
   const v = useCountUp(value);
   return (
     <div className="flex flex-col items-center gap-1 px-4 py-6 text-center">
-      <span className="text-2xl" aria-hidden="true">
-        {icon}
-      </span>
       <span className="font-serif text-4xl font-semibold tabular-nums text-forest sm:text-5xl">{v.toLocaleString()}</span>
       <span className="font-sans text-sm font-semibold uppercase tracking-[0.16em] text-ink/60">{label}</span>
     </div>
@@ -55,9 +52,9 @@ export default function StatsCounter({ initial }: { initial: PublicStats }) {
 
   return (
     <div className="card grid grid-cols-1 divide-y divide-[#EDE1C8] sm:grid-cols-3 sm:divide-x sm:divide-y-0" aria-live="polite">
-      <Stat value={stats.letters} label="Letters sent" icon="✉️" />
-      <Stat value={stats.trees} label="Christmas trees" icon="🎄" />
-      <Stat value={stats.ornaments} label="Ornaments hung" icon="✨" />
+      <Stat value={stats.letters} label="Letters sent" />
+      <Stat value={stats.trees} label="Christmas trees" />
+      <Stat value={stats.ornaments} label="Ornaments hung" />
     </div>
   );
 }
