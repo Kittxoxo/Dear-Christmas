@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { CATEGORIES, LETTER_MAX, LETTER_MIN, type Category } from "@/lib/constants";
+import { LETTER_MAX, LETTER_MIN } from "@/lib/constants";
 import { fetchJson } from "@/lib/fetch-json";
 import { writerHint } from "@/lib/moderation";
 import { normalizeName, validateRecipientName } from "@/lib/names";
@@ -10,15 +10,6 @@ import type { OrnamentColor, OrnamentType } from "@/lib/ornaments";
 import { OrnamentIcon } from "./Ornament";
 import SearchBox, { type TreeResult } from "./SearchBox";
 
-const CATEGORY_ICONS: Record<Category, string> = {
-  Gratitude: "🙏",
-  Appreciation: "🌟",
-  Encouragement: "💪",
-  Friendship: "🤝",
-  "Christmas Greetings": "🎄",
-  "Words Left Unsaid": "🕯️",
-  Others: "🎁",
-};
 
 interface Success {
   recipient: { name: string; slug: string };
@@ -40,7 +31,6 @@ export default function WriteForm({ initialTo = "" }: { initialTo?: string }) {
   const [to, setTo] = useState(initialTo);
   const [picked, setPicked] = useState<TreeResult | null>(null);
   const [suggestions, setSuggestions] = useState<TreeResult[]>([]);
-  const [category, setCategory] = useState<Category | null>(null);
   const [content, setContent] = useState("");
   const [website, setWebsite] = useState(""); // honeypot
   const [touched, setTouched] = useState(false);
@@ -87,7 +77,7 @@ export default function WriteForm({ initialTo = "" }: { initialTo?: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           recipient: to,
-          category,
+          category: null,
           content,
           clientToken: token.current,
           startedAt: startedAt.current,
@@ -111,7 +101,6 @@ export default function WriteForm({ initialTo = "" }: { initialTo?: string }) {
     setSuccess(null);
     setTo("");
     setPicked(null);
-    setCategory(null);
     setContent("");
     setTouched(false);
     token.current = newToken();
@@ -224,33 +213,10 @@ export default function WriteForm({ initialTo = "" }: { initialTo?: string }) {
           ) : null}
         </div>
 
-        {/* 2. Category */}
-        <fieldset className="mt-7">
-          <legend className="eyebrow">2 · What kind of letter is it? (optional)</legend>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {CATEGORIES.map((c) => {
-              const on = category === c;
-              return (
-                <button
-                  key={c}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setCategory(on ? null : c)}
-                  className={`rounded-full border px-4 py-2 font-sans text-sm font-semibold transition ${
-                    on ? "border-berry bg-berry text-cream shadow-[0_6px_16px_-8px_rgba(179,40,45,.8)]" : "border-[#DCCDAE] bg-white/70 text-forest hover:border-forest/40"
-                  }`}
-                >
-                  <span aria-hidden="true">{CATEGORY_ICONS[c]}</span> {c}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-
-        {/* 3. Letter */}
+        {/* 2. Letter */}
         <div className="mt-7">
           <label htmlFor="letter" className="eyebrow">
-            3 · Your letter
+            2 · Your letter
           </label>
           <div className="relative mt-3 overflow-hidden rounded-[20px] border border-[#E2D2AF] shadow-inner">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-[repeating-linear-gradient(90deg,#B3282D_0_14px,#FFFAF0_14px_22px,#2F6B4F_22px_36px,#FFFAF0_36px_44px)]" />
