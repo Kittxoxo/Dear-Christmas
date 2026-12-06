@@ -52,6 +52,14 @@ export function treeSvgDataUri(ornaments: { color: OrnamentColor }[]): string {
 /** Story-image tree: a plain tree with an orange star and orange-and-white gifts. */
 export function storyTreeSvgDataUri(): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" width="400" height="520">
+    <defs>
+      <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FFE7B0" stop-opacity=".55"/>
+        <stop offset="55%" stop-color="#FFE7B0" stop-opacity=".14"/>
+        <stop offset="100%" stop-color="#FFE7B0" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <ellipse cx="200" cy="262" rx="200" ry="258" fill="url(#halo)"/>
     <circle cx="200" cy="52" r="40" fill="#F08A2C" opacity=".28"/>
     <ellipse cx="200" cy="474" rx="188" ry="22" fill="#fff"/>
     <rect x="184" y="436" width="32" height="38" fill="#6B4226"/>
