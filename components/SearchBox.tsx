@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { normalizeName, slugify } from "@/lib/names";
 
 export interface TreeResult {
   name: string;
@@ -96,7 +97,11 @@ export default function SearchBox({
     if (mode === "navigate" && q.trim()) {
       const exact = results.find((r) => r.name.toLowerCase() === q.trim().toLowerCase());
       if (exact) return choose(exact);
-      router.push(`/find?q=${encodeURIComponent(q.trim())}`);
+      if (results.length === 1) return choose(results[0]);
+      // No approved tree yet: open their (still empty) tree page, which explains
+      // that letters are reviewed first and invites the first letter.
+      const slug = slugify(normalizeName(q));
+      if (slug) router.push(`/tree/${slug}`);
     }
   };
 
@@ -177,7 +182,7 @@ export default function SearchBox({
           ))}
           {results.length === 0 && mode === "navigate" && (
             <li className="px-3 py-3 font-sans text-sm text-ink/60">
-              No tree for “{q.trim()}” yet.{" "}
+              No decorated tree for “{q.trim()}” yet. Letters appear after the council reviews them.{" "}
               <a href={`/write?to=${encodeURIComponent(q.trim())}`} className="font-semibold text-berry underline-offset-2 hover:underline">
                 Be the first to write them a letter →
               </a>
