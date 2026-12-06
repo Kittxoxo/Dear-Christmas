@@ -2,29 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type Kind = "ask" | "tree";
-
 /**
- * NGL-style Instagram Story sharing:
+ * NGL-style Instagram Story sharing of the project (links to the homepage):
  *  1. we copy the person's link,
  *  2. we hand the 9:16 story image to the phone's share sheet (pick Instagram → Story),
  *  3. they add Instagram's Link sticker and paste.
  * Websites can't add the link sticker themselves (Instagram doesn't allow it), so step 3 is manual.
  */
 export default function StoryShare({
-  slug,
-  name,
-  kind,
-  count = 0,
   label,
   className = "btn-primary",
   open: controlledOpen,
   onClose,
 }: {
-  slug: string;
-  name: string;
-  kind: Kind;
-  count?: number;
   label?: string;
   className?: string;
   open?: boolean;
@@ -41,10 +31,10 @@ export default function StoryShare({
   const closeRef = useRef<HTMLButtonElement>(null);
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const link = `${origin}/${kind === "tree" ? "tree" : "to"}/${slug}`;
-  const prettyLink = link.replace(/^https?:\/\//, "");
-  const imgUrl = `/api/story/${slug}?type=${kind}&v=${count}`;
-  const fileName = `unsent-letters-${slug}.png`;
+  const link = `${origin}/`;
+  const prettyLink = link.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  const imgUrl = "/api/story";
+  const fileName = "project-unsent-letters-story.png";
 
   const close = () => {
     setInternalOpen(false);
@@ -156,9 +146,7 @@ export default function StoryShare({
               ×
             </button>
             <p className="eyebrow">Share on your story</p>
-            <h2 className="mt-1 pr-8 font-serif text-2xl font-semibold italic text-forest">
-              {kind === "ask" ? `Get letters for ${name.split(" ")[0]}` : `Show off ${name.split(" ")[0]}'s tree`}
-            </h2>
+            <h2 className="mt-1 pr-8 font-serif text-2xl font-semibold italic text-forest">Spread the Christmas letters</h2>
 
             <div className="mt-4 flex gap-4">
               <div className="relative aspect-[9/16] w-28 shrink-0 overflow-hidden rounded-2xl bg-forest shadow-card sm:w-32">
@@ -174,7 +162,7 @@ export default function StoryShare({
                   <strong className="text-forest">2.</strong> Pick <strong>Instagram → Story</strong>. (Or open Instagram and add the saved image.)
                 </li>
                 <li>
-                  <strong className="text-forest">3.</strong> Tap the <strong>sticker</strong> icon → <strong>LINK</strong> → paste, and place it on “tap the link here”.
+                  <strong className="text-forest">3.</strong> Tap the <strong>sticker</strong> icon → <strong>LINK</strong> → paste, and place it in the empty space under the tree.
                 </li>
               </ol>
             </div>

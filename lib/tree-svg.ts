@@ -47,3 +47,52 @@ export function treeSvgDataUri(ornaments: { color: OrnamentColor }[]): string {
   </svg>`;
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 }
+
+/** Story-image tree: no fox, decorated in the council's orange and white (plus a little gold and red). */
+export function storyTreeSvgDataUri(): string {
+  const palette = [
+    { fill: "#F08A2C", stroke: "#B83A12" }, // orange
+    { fill: "#FFFFFF", stroke: "#D9CBB0" }, // white
+    { fill: "#F08A2C", stroke: "#B83A12" },
+    { fill: "#FFFFFF", stroke: "#D9CBB0" },
+    { fill: "#E6C77F", stroke: "#A07F3A" }, // gold
+    { fill: "#B3282D", stroke: "#7A161B" }, // red
+  ];
+  const balls = Array.from({ length: 26 }, (_, i) => {
+    const s = slotFor(i);
+    const c = palette[i % palette.length];
+    return `<line x1="${s.x}" y1="${s.y - 22}" x2="${s.x}" y2="${s.y - 11}" stroke="#C9A45C" stroke-width="0.8"/><circle cx="${s.x}" cy="${s.y}" r="12" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.2"/><circle cx="${s.x - 4}" cy="${s.y - 4}" r="3.5" fill="#fff" opacity=".55"/>`;
+  }).join("");
+  // two garlands of warm lights
+  const lights = [
+    [150, 225, 260],
+    [305, 385, 420],
+  ]
+    .map(([y]) => {
+      const pts = Array.from({ length: 9 }, (_, k) => {
+        const t = (k + 0.5) / 9;
+        const hw = 60 + (y - 150) * 0.55;
+        const x = 200 - hw + 2 * hw * t;
+        const yy = y + Math.sin(t * Math.PI) * 26 + t * 14;
+        const col = k % 2 === 0 ? "#FFF4D6" : "#F7B267";
+        return `<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="3" fill="${col}"/>`;
+      }).join("");
+      return pts;
+    })
+    .join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" width="400" height="520">
+    <circle cx="200" cy="52" r="40" fill="#F08A2C" opacity=".28"/>
+    <ellipse cx="200" cy="474" rx="188" ry="22" fill="#fff"/>
+    <rect x="184" y="436" width="32" height="38" fill="#6B4226"/>
+    <polygon points="200,240 378,450 22,450" fill="#1E4A36"/>
+    <polygon points="200,170 346,356 54,356" fill="#2A6147"/>
+    <polygon points="200,108 312,268 88,268" fill="#2F6B4F"/>
+    <polygon points="200,60 274,186 126,186" fill="#3C7C5B"/>
+    ${lights}
+    ${balls}
+    <rect x="96" y="440" width="44" height="32" rx="3" fill="#F08A2C"/><rect x="114" y="440" width="8" height="32" fill="#fff"/><rect x="96" y="452" width="44" height="7" fill="#fff"/>
+    <rect x="262" y="446" width="38" height="26" rx="3" fill="#fff"/><rect x="277" y="446" width="8" height="26" fill="#F08A2C"/><rect x="262" y="455" width="38" height="7" fill="#F08A2C"/>
+    <polygon points="200,28 208,46 227,46 212,57 218,76 200,65 182,76 188,57 173,46 192,46" fill="#F7B267" stroke="#B83A12" stroke-width="1.2"/>
+  </svg>`;
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import ChristmasTree from "@/components/ChristmasTree";
-import GetLinkCard from "@/components/GetLinkCard";
+import ShareStoryCard from "@/components/ShareStoryCard";
 import SearchBox from "@/components/SearchBox";
 import Snowfall from "@/components/Snowfall";
 import StatsCounter from "@/components/StatsCounter";
@@ -96,9 +96,9 @@ export default async function Home() {
         <StatsCounter initial={stats} />
       </section>
 
-      {/* ── Your own link for IG stories ───────────────── */}
+      {/* ── Share on Instagram stories ───────────────────── */}
       <section className="mx-auto max-w-6xl px-5 pt-20 sm:px-8" id="link">
-        <GetLinkCard />
+        <ShareStoryCard />
       </section>
 
       {/* ── How it works ─────────────────────────────────── */}

@@ -1,0 +1,64 @@
+import { ImageResponse } from "next/og";
+import { storyTreeSvgDataUri } from "@/lib/tree-svg";
+
+export const dynamic = "force-dynamic";
+
+const SNOW = [
+  [90, 380, 7], [980, 300, 6], [160, 760, 5], [940, 820, 8], [70, 1180, 6], [1010, 1240, 5],
+  [230, 1500, 6], [860, 1560, 7], [520, 560, 4], [1000, 980, 4], [110, 980, 4], [700, 1700, 5],
+] as const;
+
+/**
+ * GET /api/story — the general 1080×1920 Instagram Story image for the project.
+ * The empty space at the bottom is where people put Instagram's Link sticker.
+ */
+export async function GET(req: Request) {
+  const origin = new URL(req.url).origin;
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          position: "relative",
+          background: "linear-gradient(180deg, #1F4D3A 0%, #143528 55%, #0E261D 100%)",
+          color: "#FBF6EC",
+          padding: "120px 70px 0",
+          fontFamily: "sans-serif",
+        }}
+      >
+        {/* orange + white candy stripe at the top */}
+        <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: 22, display: "flex" }}>
+          {Array.from({ length: 27 }, (_, i) => (
+            <div key={i} style={{ width: 40, height: 22, background: i % 2 === 0 ? "#F08A2C" : "#FFFFFF" }} />
+          ))}
+        </div>
+        {SNOW.map(([x, y, r], i) => (
+          <div key={i} style={{ position: "absolute", left: x, top: y, width: r * 2, height: r * 2, borderRadius: r, background: "rgba(255,255,255,.75)" }} />
+        ))}
+
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`${origin}/csc-soc-logo.png`} width={160} height={160} alt="" />
+        <div style={{ display: "flex", marginTop: 28, fontSize: 30, letterSpacing: 9, color: "#F7B267", fontWeight: 700 }}>PROJECT: UNSENT LETTERS</div>
+
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: 70, fontSize: 96, lineHeight: 1.05, fontWeight: 800 }}>
+          <div style={{ display: "flex" }}>Decorate someone&apos;s</div>
+          <div style={{ display: "flex" }}>Christmas tree</div>
+          <div style={{ display: "flex", color: "#F08A2C" }}>with letters</div>
+        </div>
+        <div style={{ display: "flex", width: 140, height: 8, borderRadius: 4, background: "#FFFFFF", marginTop: 40 }} />
+        <div style={{ display: "flex", textAlign: "center", justifyContent: "center", marginTop: 36, fontSize: 40, lineHeight: 1.35, color: "#FBF6EC", opacity: 0.9, maxWidth: 860 }}>
+          Send anonymous Christmas letters to anyone in the School of Computing this Christmas.
+        </div>
+
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={storyTreeSvgDataUri()} width={560} height={728} alt="" style={{ marginTop: 50 }} />
+        {/* the space below the tree is left empty for the Link sticker */}
+      </div>
+    ),
+    { width: 1080, height: 1920, headers: { "Cache-Control": "public, max-age=300" } },
+  );
+}
