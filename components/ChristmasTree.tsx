@@ -4,6 +4,7 @@ import { useId, useMemo, type KeyboardEvent } from "react";
 import type { OrnamentData } from "@/lib/ornaments";
 import { seeded } from "@/lib/ornaments";
 import { CENTER_X, TIERS, garlandCount, giftCount, halfWidthAt, ornamentScale, slotFor } from "@/lib/treeLayout";
+import { FoxFigure } from "./Fox";
 import { OrnamentShape } from "./Ornament";
 
 export interface TreeOrnament extends OrnamentData {
@@ -49,7 +50,7 @@ const GIFTS = [
   { x: 150, w: 30, h: 24, c: "#C9A45C", ribbon: "#B3282D" },
   { x: 290, w: 34, h: 26, c: "#F3EBDD", ribbon: "#B3282D" },
   { x: 76, w: 32, h: 26, c: "#2A3E6B", ribbon: "#E6CD94" },
-  { x: 322, w: 38, h: 30, c: "#7A3E5B", ribbon: "#F3EBDD" },
+  { x: 36, w: 34, h: 28, c: "#7A3E5B", ribbon: "#F3EBDD" },
 ];
 
 export default function ChristmasTree({ ornaments, onSelect, decorative, className, label }: Props) {
@@ -216,6 +217,9 @@ export default function ChristmasTree({ ornaments, onSelect, decorative, classNa
           <path d={`M${g.x + g.w / 2} ${470 - g.h} c -10 -10 -14 0 0 0 c 14 0 10 -10 0 0`} fill="none" stroke={g.ribbon} strokeWidth={3} />
         </g>
       ))}
+
+      {/* The CSC-SOC fox keeps every tree company */}
+      <FoxFigure transform="translate(352 473) scale(1.15)" />
 
       {/* Star: unlit until the first letter is approved */}
       <g transform="translate(0 0)">

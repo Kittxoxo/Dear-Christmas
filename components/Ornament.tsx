@@ -187,6 +187,26 @@ export function OrnamentShape({
       );
       break;
     }
+    case "fox": {
+      // A little fox-head ornament, in honor of the CSC-SOC fox
+      capTop = -r * 0.72;
+      body = (
+        <g>
+          <polygon points={`${-r * 0.9},${-r * 0.25} ${-r * 0.72},${-r * 1.2} ${-r * 0.15},${-r * 0.62}`} fill="#EE7A22" stroke="#B83A12" strokeWidth={0.5} />
+          <polygon points={`${r * 0.9},${-r * 0.25} ${r * 0.72},${-r * 1.2} ${r * 0.15},${-r * 0.62}`} fill="#EE7A22" stroke="#B83A12" strokeWidth={0.5} />
+          <polygon points={`${-r * 0.72},${-r * 0.4} ${-r * 0.64},${-r * 0.95} ${-r * 0.32},${-r * 0.6}`} fill="#B83A12" />
+          <polygon points={`${r * 0.72},${-r * 0.4} ${r * 0.64},${-r * 0.95} ${r * 0.32},${-r * 0.6}`} fill="#B83A12" />
+          <path d={`M${-r} ${-r * 0.35} Q ${-r * 0.95} ${r * 0.4} 0 ${r * 1.05} Q ${r * 0.95} ${r * 0.4} ${r} ${-r * 0.35} Q 0 ${-r * 1.0} ${-r} ${-r * 0.35} Z`} fill="#F08A2C" stroke="#B83A12" strokeWidth={0.5} />
+          <path d={`M${-r * 0.9} ${r * 0.02} Q ${-r * 0.35} ${r * 0.05} 0 ${r * 0.42} Q ${r * 0.35} ${r * 0.05} ${r * 0.9} ${r * 0.02} Q ${r * 0.55} ${r * 0.72} 0 ${r * 1.05} Q ${-r * 0.55} ${r * 0.72} ${-r * 0.9} ${r * 0.02} Z`} fill="#FFFFFF" />
+          <path d={`M${-r * 0.55} ${-r * 0.12} Q ${-r * 0.38} ${-r * 0.3} ${-r * 0.2} ${-r * 0.12}`} stroke="#2B2420" strokeWidth={r * 0.1} fill="none" strokeLinecap="round" />
+          <path d={`M${r * 0.2} ${-r * 0.12} Q ${r * 0.38} ${-r * 0.3} ${r * 0.55} ${-r * 0.12}`} stroke="#2B2420" strokeWidth={r * 0.1} fill="none" strokeLinecap="round" />
+          <ellipse cy={r * 0.86} rx={r * 0.14} ry={r * 0.1} fill="#2B2420" />
+          {/* a holly berry in the letter's palette color */}
+          <circle cx={r * 0.55} cy={-r * 0.62} r={r * 0.16} fill={c.base} stroke={c.dark} strokeWidth={0.4} />
+        </g>
+      );
+      break;
+    }
     case "bauble":
     default:
       body = (

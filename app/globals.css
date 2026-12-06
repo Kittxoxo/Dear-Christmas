@@ -165,6 +165,17 @@ body {
   to { opacity: 1; transform: scale(1); }
 }
 
+/* ── Fox tail wag ── */
+.fox-tail {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: wag 3.2s ease-in-out infinite;
+}
+@keyframes wag {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(7deg); }
+}
+
 /* ── Fairy-light string in the header ───────────────────────── */
 .bulb {
   animation: twinkle 2.2s ease-in-out infinite;

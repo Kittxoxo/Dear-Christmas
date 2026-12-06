@@ -19,7 +19,6 @@ export const metadata: Metadata = {
   authors: [{ name: COUNCIL_NAME }],
   openGraph: { type: "website", siteName: SITE_NAME, locale: "en_PH" },
   twitter: { card: "summary_large_image" },
-  icons: { icon: "/icon.svg" },
 };
 
 export const viewport: Viewport = {

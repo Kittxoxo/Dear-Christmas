@@ -8,7 +8,7 @@ export default function Header() {
       <FairyLights />
       <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 pb-2 pt-1 sm:px-8">
         <Link href="/" className="group flex items-center gap-2.5" aria-label="Dear Christmas home">
-          <Logo className="h-8 w-8 shrink-0 sm:h-9 sm:w-9 transition-transform duration-500 group-hover:rotate-12" />
+          <Logo className="h-10 w-10 shrink-0 transition-transform duration-500 group-hover:rotate-12 sm:h-12 sm:w-12" />
           <span className="whitespace-nowrap font-serif text-lg font-semibold italic tracking-tight text-forest sm:text-2xl">Dear Christmas</span>
         </Link>
         <div className="flex items-center gap-1 font-sans text-[13px] font-semibold sm:gap-2 sm:text-sm">

@@ -1,6 +1,6 @@
 import type { Category } from "./constants";
 
-export const ORNAMENT_TYPES = ["bauble", "striped", "dotted", "star", "bell", "drop", "heart", "gift", "snowflake"] as const;
+export const ORNAMENT_TYPES = ["bauble", "striped", "dotted", "star", "bell", "drop", "heart", "gift", "snowflake", "fox"] as const;
 export type OrnamentType = (typeof ORNAMENT_TYPES)[number];
 
 export const ORNAMENT_COLORS = {

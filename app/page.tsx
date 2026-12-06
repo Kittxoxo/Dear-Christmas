@@ -2,6 +2,7 @@ import Link from "next/link";
 import ChristmasTree from "@/components/ChristmasTree";
 import MessageOfTheDay from "@/components/MessageOfTheDay";
 import SearchBox from "@/components/SearchBox";
+import Fox from "@/components/Fox";
 import Snowfall from "@/components/Snowfall";
 import StatsCounter from "@/components/StatsCounter";
 import SurpriseLetter from "@/components/SurpriseLetter";
@@ -40,7 +41,7 @@ const STEPS = [
   {
     title: "They find their tree",
     body: "They search their name, open each ornament and read every letter. Then they can share their tree.",
-    ornament: { type: "snowflake", color: "midnight", seed: 44 },
+    ornament: { type: "fox", color: "berry", seed: 44 },
   },
 ] as const;
 
@@ -59,7 +60,7 @@ export default async function Home() {
         <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-8 pb-16 pt-14 text-cream sm:px-12 lg:grid-cols-[1.05fr_1fr] lg:gap-2 lg:pb-10 lg:pt-10">
           <div className="rise relative z-10 text-center lg:text-left">
             <p className="eyebrow !text-gold-light">
-              {COUNCIL_SHORT} · {UNIVERSITY}
+              🦊 {COUNCIL_SHORT} · {UNIVERSITY}
             </p>
             <h1 className="mt-4 font-serif text-6xl font-semibold italic leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
               Dear
@@ -122,6 +123,7 @@ export default async function Home() {
 
       {/* ── Random letter discovery ──────────────────────── */}
       <section className="mx-auto max-w-4xl px-5 pt-24 text-center sm:px-8" id="surprise">
+        <Fox className="mx-auto mb-2 h-20 w-20" />
         <p className="eyebrow">A little Christmas surprise</p>
         <h2 className="mt-3 font-serif text-4xl font-semibold italic text-forest sm:text-5xl">Open a letter from the archive</h2>
         <p className="mx-auto mt-4 max-w-xl font-sans text-ink/70">Peek at the kindness being shared across the School of Computing. Every surprise is a real letter, approved by the council.</p>
@@ -130,25 +132,6 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ── Closing ──────────────────────────────────────── */}
-      <section className="mx-auto max-w-4xl px-5 pt-24 sm:px-8">
-        <div className="night relative overflow-hidden rounded-[36px] px-6 py-14 text-center text-cream sm:px-14">
-          <Snowfall density={0.6} />
-          <p className="relative font-serif text-2xl italic leading-relaxed sm:text-3xl">
-            Imagine searching your name and finding a Christmas tree filled with little ornaments. Each one holds a letter from someone who wanted you to know that you
-            mattered to them.
-          </p>
-          <p className="relative mt-5 font-hand text-3xl text-gold-light">You may never know who sent it, but you&apos;ll know someone took the time.</p>
-          <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/write" className="btn-primary">
-              Make someone&apos;s Christmas brighter
-            </Link>
-            <Link href="/find" className="btn bg-cream/10 text-cream ring-1 ring-cream/30 hover:bg-cream/20">
-              Find a tree
-            </Link>
-          </div>
-        </div>
-      </section>
     </>
   );
 }
