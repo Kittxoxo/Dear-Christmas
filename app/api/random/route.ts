@@ -1,10 +1,10 @@
 import { db } from "@/lib/db";
-import { json, UUID_RE } from "@/lib/http";
+import { json, UUID_RE, safe } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 
 /** GET /api/random — "A Little Christmas Surprise": one random APPROVED letter. */
-export async function GET(req: Request) {
+export const GET = safe(async function getHandler(req: Request) {
   const exclude = new URL(req.url).searchParams.get("exclude");
   const { data, error } = await db().rpc("random_letter", { p_exclude: exclude && UUID_RE.test(exclude) ? exclude : null });
   if (error || !data || data.length === 0) return json({ letter: null });
@@ -20,4 +20,4 @@ export async function GET(req: Request) {
       recipient: showRecipient ? { name: row.recipient_name, slug: row.slug } : null,
     },
   });
-}
+});

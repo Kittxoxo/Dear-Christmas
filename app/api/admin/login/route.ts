@@ -1,11 +1,11 @@
 import { ADMIN_COOKIE, createSessionToken, sessionCookieOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { error, rateLimit, readJson, sameOrigin } from "@/lib/http";
+import { error, rateLimit, readJson, sameOrigin, safe } from "@/lib/http";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(req: Request) {
+export const POST = safe(async function postHandler(req: Request) {
   if (!sameOrigin(req)) return error("Cross-site request blocked.", 403);
   if (!(await rateLimit(req, "admin-login", 900, 10))) return error("Too many sign-in attempts. Try again in 15 minutes.", 429);
 
@@ -23,4 +23,4 @@ export async function POST(req: Request) {
   const res = NextResponse.json({ ok: true });
   res.cookies.set(ADMIN_COOKIE, token, sessionCookieOptions(maxAge));
   return res;
-}
+});

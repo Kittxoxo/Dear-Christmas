@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/admin-guard";
 import { db } from "@/lib/db";
-import { error, json } from "@/lib/http";
+import { error, json, safe } from "@/lib/http";
 import { normalizeName } from "@/lib/names";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 const STATUSES = ["pending", "approved", "rejected", "archived", "all"] as const;
 
 /** GET /api/admin/letters?status=pending&q=alex&flagged=1&page=0 */
-export async function GET(req: Request) {
+export const GET = safe(async function getHandler(req: Request) {
   const admin = await requireAdmin(req);
   if (admin instanceof Response) return admin;
 
@@ -36,4 +36,4 @@ export async function GET(req: Request) {
   const { data, error: err, count } = await query;
   if (err) return error(err.message, 500);
   return json({ letters: data, total: count ?? 0, page, pageSize });
-}
+});

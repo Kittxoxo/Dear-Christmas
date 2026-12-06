@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { fetchJson } from "@/lib/fetch-json";
 import LetterCard, { type LetterContent } from "./LetterCard";
 
 /**
@@ -36,10 +37,9 @@ export default function LetterModal({
       return;
     }
     setLetter(null);
-    fetch(`/api/letters/${letterId}`, { cache: "no-store" })
-      .then(async (res) => {
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error ?? "This letter couldn't be opened.");
+    fetchJson<LetterContent>(`/api/letters/${letterId}`, { cache: "no-store" })
+      .then(({ ok, data }) => {
+        if (!ok) throw new Error(data.error ?? "This letter couldn't be opened.");
         return data as LetterContent;
       })
       .then((data) => {

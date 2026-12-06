@@ -1,6 +1,6 @@
 import { CATEGORIES, LETTER_MAX, LETTER_MIN, type Category } from "@/lib/constants";
 import { db } from "@/lib/db";
-import { error, json, rateLimit, readJson, UUID_RE } from "@/lib/http";
+import { error, json, rateLimit, readJson, UUID_RE, safe } from "@/lib/http";
 import { flagKinds } from "@/lib/moderation";
 import { displayName, normalizeName, slugify, validateRecipientName } from "@/lib/names";
 import { assignOrnament } from "@/lib/ornaments";
@@ -21,7 +21,7 @@ interface Body {
  * The letter is stored as PENDING. It only appears on a tree after a council admin approves it.
  * Nothing about the sender (name, IP, device) is stored with the letter.
  */
-export async function POST(req: Request) {
+export const POST = safe(async function postHandler(req: Request) {
   const body = await readJson<Body>(req);
   if (!body) return error("We couldn't read that letter. Please try again.");
 
@@ -95,4 +95,4 @@ export async function POST(req: Request) {
     recipient: { name: row.recipient_name, slug: row.slug },
     ornament: { type: row.ornament_type, color: row.ornament_color, seed: row.ornament_seed },
   });
-}
+});

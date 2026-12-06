@@ -1,12 +1,12 @@
 import { requireAdmin } from "@/lib/admin-guard";
 import { db } from "@/lib/db";
-import { error, json, readJson, UUID_RE } from "@/lib/http";
+import { error, json, readJson, UUID_RE, safe } from "@/lib/http";
 import { displayName, validateRecipientName } from "@/lib/names";
 
 export const dynamic = "force-dynamic";
 
 /** PATCH { name } — change how the name is displayed. The tree URL never changes. */
-export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+export const PATCH = safe(async function patchHandler(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const admin = await requireAdmin(req, { mutating: true });
   if (admin instanceof Response) return admin;
   const { id } = await params;
@@ -17,10 +17,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const { error: err } = await db().rpc("rename_recipient", { p_recipient: id, p_name: displayName(v.value), p_admin: admin.id });
   if (err) return error(err.message, 400);
   return json({ ok: true });
-}
+});
 
 /** DELETE — only for recipients with no letters at all (e.g. empty duplicates). */
-export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+export const DELETE = safe(async function deleteHandler(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const admin = await requireAdmin(req, { mutating: true });
   if (admin instanceof Response) return admin;
   const { id } = await params;
@@ -30,4 +30,4 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const { error: err } = await db().from("recipients").delete().eq("recipient_id", id);
   if (err) return error(err.message, 400);
   return json({ ok: true });
-}
+});

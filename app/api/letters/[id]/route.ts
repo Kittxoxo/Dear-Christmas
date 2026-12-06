@@ -1,10 +1,10 @@
 import { db } from "@/lib/db";
-import { error, json, UUID_RE } from "@/lib/http";
+import { error, json, UUID_RE, safe } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 
 /** GET /api/letters/:id — returns ONE approved letter. Pending/rejected/archived → 404. */
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export const GET = safe(async function getHandler(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!UUID_RE.test(id)) return error("Letter not found.", 404);
 
@@ -23,4 +23,4 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     content: data.letter_content,
     ornament: { type: data.ornament_type, color: data.ornament_color, seed: data.ornament_seed },
   });
-}
+});

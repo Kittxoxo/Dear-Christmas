@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { CATEGORIES, LETTER_MAX, LETTER_MIN, type Category } from "@/lib/constants";
+import { fetchJson } from "@/lib/fetch-json";
 import { writerHint } from "@/lib/moderation";
 import { normalizeName, validateRecipientName } from "@/lib/names";
 import type { OrnamentColor, OrnamentType } from "@/lib/ornaments";
@@ -81,7 +82,7 @@ export default function WriteForm({ initialTo = "" }: { initialTo?: string }) {
     setSubmitting(true);
     setServerError(null);
     try {
-      const res = await fetch("/api/letters", {
+      const { ok, data } = await fetchJson<{ recipient: Success["recipient"]; ornament: Success["ornament"] }>("/api/letters", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -93,8 +94,7 @@ export default function WriteForm({ initialTo = "" }: { initialTo?: string }) {
           website,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Something went wrong. Please try again.");
+      if (!ok) throw new Error(data.error ?? "Something went wrong. Please try again.");
       setPhase("sending");
       setSuccess({ recipient: data.recipient, ornament: data.ornament });
       setTimeout(() => setPhase("done"), 2700);

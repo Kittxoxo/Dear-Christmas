@@ -1,11 +1,11 @@
 import { db } from "@/lib/db";
-import { json } from "@/lib/http";
+import { json, safe } from "@/lib/http";
 import { normalizeName } from "@/lib/names";
 
 export const dynamic = "force-dynamic";
 
 /** GET /api/recipients/search?q=alex — only names whose trees have approved ornaments. */
-export async function GET(req: Request) {
+export const GET = safe(async function getHandler(req: Request) {
   const q = normalizeName(new URL(req.url).searchParams.get("q") ?? "").slice(0, 40);
   if (q.length < 1) return json({ results: [] });
   const { data, error } = await db().rpc("search_trees", { p_q: q, p_limit: 8 });
@@ -17,4 +17,4 @@ export async function GET(req: Request) {
       count: Number(r.letter_count),
     })),
   });
-}
+});

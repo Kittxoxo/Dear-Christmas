@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { fetchJson } from "@/lib/fetch-json";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -19,13 +20,12 @@ export default function LoginForm() {
         setBusy(true);
         setError(null);
         try {
-          const res = await fetch("/api/admin/login", {
+          const { ok, data } = await fetchJson("/api/admin/login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ username, password }),
           });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error ?? "Sign-in failed.");
+          if (!ok) throw new Error(data.error ?? "Sign-in failed.");
           router.replace("/admin");
           router.refresh();
         } catch (err) {

@@ -11,6 +11,30 @@ export function error(message: string, status = 400) {
   return json({ error: message }, status);
 }
 
+/**
+ * Wraps a route handler so unexpected crashes still answer with JSON
+ * (and a clear server log), never an HTML error page.
+ */
+export function safe<A extends unknown[]>(handler: (...args: A) => Promise<Response>) {
+  return async (...args: A): Promise<Response> => {
+    try {
+      return await handler(...args);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      console.error("[dear-christmas] route crashed:", msg);
+      const config = /SUPABASE|supabaseUrl|ADMIN_SESSION_SECRET/i.test(msg);
+      return json(
+        {
+          error: config
+            ? "The website isn't connected to its database yet. (Council: check the Vercel environment variables, then redeploy. See /api/health.)"
+            : "Our elves dropped something. Please try again in a moment.",
+        },
+        500,
+      );
+    }
+  };
+}
+
 export function clientIp(req: Request): string {
   const fwd = req.headers.get("x-forwarded-for");
   if (fwd) return fwd.split(",")[0].trim();
