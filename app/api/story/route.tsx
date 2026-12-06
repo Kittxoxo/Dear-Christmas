@@ -55,8 +55,20 @@ export async function GET(req: Request) {
         </div>
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={storyTreeSvgDataUri()} width={560} height={728} alt="" style={{ marginTop: 50 }} />
-        {/* the space below the tree is left empty for the Link sticker */}
+        <img src={storyTreeSvgDataUri()} width={520} height={676} alt="" style={{ marginTop: 40 }} />
+
+        {/* empty spot for Instagram's Link sticker (no text on purpose) */}
+        <div
+          style={{
+            display: "flex",
+            marginTop: 34,
+            width: 620,
+            height: 130,
+            borderRadius: 70,
+            border: "5px dashed rgba(247,178,103,.85)",
+            background: "rgba(255,255,255,.06)",
+          }}
+        />
       </div>
     ),
     { width: 1080, height: 1920, headers: { "Cache-Control": "public, max-age=300" } },
