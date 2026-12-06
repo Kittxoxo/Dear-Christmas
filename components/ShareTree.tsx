@@ -65,8 +65,8 @@ export default function ShareTree({ url, name }: { url: string; name: string }) 
 
   return (
     <div ref={panelRef} className="relative inline-block">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="btn-primary">
-        <span aria-hidden="true">🎁</span> Share Your Tree
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="btn bg-cream/10 text-cream ring-1 ring-cream/30 hover:bg-cream/20">
+        More ways to share
       </button>
       {open && (
         <div className="fade-in absolute left-1/2 top-full z-40 mt-3 w-72 -translate-x-1/2 rounded-2xl border border-[#E8DCC3] bg-[#FFFCF5] p-2 text-left shadow-card">

@@ -7,6 +7,7 @@ import type { OrnamentData } from "@/lib/ornaments";
 import ChristmasTree from "./ChristmasTree";
 import LetterModal from "./LetterModal";
 import ShareTree from "./ShareTree";
+import StoryShare from "./StoryShare";
 
 interface Props {
   name: string;
@@ -64,13 +65,14 @@ export default function TreeView({ name, slug, shareUrl, ornaments, exists }: Pr
 
       <div className="relative z-10 mx-auto mt-4 w-full max-w-[560px]">
         <ChristmasTree ornaments={treeOrnaments} onSelect={setOpen} className="h-auto w-full drop-shadow-[0_20px_40px_rgba(0,0,0,.35)]" label={`${name}'s Christmas tree`} />
-        {count > 0 && <p className="-mt-2 text-center font-sans text-sm text-cream/70">Tap an ornament to open its letter ✨</p>}
+        {count > 0 && <p className="-mt-2 text-center font-sans text-sm text-cream/70">Tap an ornament to open its letter</p>}
       </div>
 
       <div className="relative z-10 mt-8 flex flex-wrap items-center justify-center gap-3">
+        <StoryShare slug={slug} name={name} kind={count > 0 ? "tree" : "ask"} count={count} label={count > 0 ? "Share on IG Story" : "Ask for letters on IG Story"} />
         {exists && count > 0 && <ShareTree url={shareUrl} name={name} />}
         <Link href={`/write?to=${encodeURIComponent(name)}`} className="btn bg-cream text-forest hover:-translate-y-0.5 hover:bg-white">
-          <span aria-hidden="true">✍️</span> {count > 0 ? `Add an ornament for ${name.split(" ")[0]}` : `Write the first letter`}
+          {count > 0 ? `Add an ornament for ${name.split(" ")[0]}` : `Write the first letter`}
         </Link>
       </div>
 
@@ -83,7 +85,6 @@ export default function TreeView({ name, slug, shareUrl, ornaments, exists }: Pr
       {open !== null && ornaments[open] && (
         <LetterModal letterId={ornaments[open].id} recipientName={name} index={open} total={count} onClose={close} onNavigate={navigate} />
       )}
-      <span className="sr-only" data-slug={slug} />
     </section>
   );
 }

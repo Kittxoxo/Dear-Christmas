@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ChristmasTree from "@/components/ChristmasTree";
+import GetLinkCard from "@/components/GetLinkCard";
 import SearchBox from "@/components/SearchBox";
 import Snowfall from "@/components/Snowfall";
 import StatsCounter from "@/components/StatsCounter";
@@ -94,6 +95,11 @@ export default async function Home() {
       <section className="relative z-10 mx-auto -mt-2 max-w-5xl px-5 pt-12 sm:px-8">
         <p className="mb-4 text-center font-serif text-lg italic text-forest/80">The School of Computing, glowing a little brighter:</p>
         <StatsCounter initial={stats} />
+      </section>
+
+      {/* ── Your own link for IG stories ───────────────── */}
+      <section className="mx-auto max-w-6xl px-5 pt-20 sm:px-8" id="link">
+        <GetLinkCard />
       </section>
 
       {/* ── How it works ─────────────────────────────────── */}
