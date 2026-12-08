@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { isValidSlug, prettifySlug } from "@/lib/names";
+import { SANS, SERIF, ogFonts } from "@/lib/og-fonts";
 import { getTree } from "@/lib/public-data";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +38,7 @@ export async function GET(req: Request) {
 
   const line1 = personal ? "Decorate" : "Decorate someone's";
   const line2 = personal ? `${personal.first}'s Christmas tree` : "Christmas tree";
-  const line2Size = line2.length > 22 ? 74 : 96;
+  const line2Size = line2.length > 22 ? 76 : 100;
   const sub = personal
     ? personal.count > 0
       ? `${personal.count} anonymous letter${personal.count === 1 ? " is" : "s are"} already hanging. Add yours!`
@@ -56,7 +57,7 @@ export async function GET(req: Request) {
           background: "linear-gradient(180deg, #1F4D3A 0%, #143528 55%, #0E261D 100%)",
           color: "#FBF6EC",
           padding: "120px 70px 0",
-          fontFamily: "sans-serif",
+          fontFamily: SANS,
         }}
       >
         {/* Kitt's lights photo, dimmed like the homepage so the text stays readable */}
@@ -81,7 +82,7 @@ export async function GET(req: Request) {
         <img src={`${origin}/csc-soc-logo.png`} width={160} height={160} alt="" />
         <div style={{ display: "flex", marginTop: 28, fontSize: 30, letterSpacing: 9, color: "#F7B267", fontWeight: 700 }}>PROJECT: UNSENT LETTERS</div>
 
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: 70, fontSize: 96, lineHeight: 1.05, fontWeight: 800 }}>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: 70, fontSize: 100, lineHeight: 1.08, fontFamily: SERIF, fontStyle: "italic", fontWeight: 600 }}>
           <div style={{ display: "flex" }}>{line1}</div>
           <div style={{ display: "flex", fontSize: line2Size }}>{line2}</div>
           <div style={{ display: "flex", color: "#F08A2C" }}>with letters</div>
@@ -121,6 +122,6 @@ export async function GET(req: Request) {
         />
       </div>
     ),
-    { width: 1080, height: 1920, headers: { "Cache-Control": "public, max-age=300" } },
+    { width: 1080, height: 1920, fonts: await ogFonts(), headers: { "Cache-Control": "public, max-age=300" } },
   );
 }
