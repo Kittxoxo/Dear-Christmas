@@ -7,6 +7,7 @@ import type { OrnamentData } from "@/lib/ornaments";
 import ChristmasTree from "./ChristmasTree";
 import LetterModal from "./LetterModal";
 import ShareTree from "./ShareTree";
+import Snowfall from "./Snowfall";
 import StoryShare from "./StoryShare";
 
 interface Props {
@@ -45,7 +46,12 @@ export default function TreeView({ name, slug, shareUrl, ornaments, exists }: Pr
   }));
 
   return (
-    <section className="night relative overflow-hidden rounded-[36px] px-4 pb-10 pt-10 text-cream shadow-[0_40px_80px_-40px_rgba(14,38,29,.9)] sm:px-10">
+    <section className="hero-lights relative overflow-hidden rounded-[36px] px-4 pb-10 pt-10 text-cream shadow-[0_40px_80px_-40px_rgba(14,38,29,.9)] sm:px-10">
+      {/* falling snow, behind the tree and text */}
+      <div className="pointer-events-none absolute inset-0 z-0">
+        <Snowfall />
+      </div>
+
       <div className="relative z-10 text-center">
         <p className="eyebrow !text-gold-light">A Christmas tree for</p>
         <h1 className="mt-3 break-words font-serif text-5xl font-semibold italic leading-tight sm:text-7xl">{name}</h1>

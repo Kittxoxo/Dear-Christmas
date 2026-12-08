@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import Snowfall from "@/components/Snowfall";
 import TreeView from "@/components/TreeView";
 import { SHARE_MESSAGE, siteUrl } from "@/lib/constants";
 import { isValidSlug, prettifySlug } from "@/lib/names";
@@ -47,9 +46,6 @@ export default async function TreePage({ params }: Props) {
 
   return (
     <div className="relative mx-auto max-w-5xl px-3 pt-6 sm:px-6">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[36px]">
-        <Snowfall density={0.7} />
-      </div>
       <TreeView name={name} slug={slug} shareUrl={`${siteUrl()}/tree/${slug}`} ornaments={tree?.ornaments ?? []} exists={!!tree} />
     </div>
   );
