@@ -90,16 +90,17 @@ export interface WallLetter {
   color: OrnamentData["color"];
   seed: number;
   approvedAt: string;
+  content: string;
   recipient: { name: string; slug: string };
 }
 
 /** Approved letters only, newest approval first (for the "All letters" wall). */
-export async function getRecentLetters(page = 0, pageSize = 48): Promise<{ letters: WallLetter[]; hasMore: boolean }> {
+export async function getRecentLetters(page = 0, pageSize = 24): Promise<{ letters: WallLetter[]; hasMore: boolean }> {
   const supabase = db();
   const from = page * pageSize;
   const { data: rows, error } = await supabase
     .from("public_ornaments")
-    .select("letter_id, recipient_id, ornament_type, ornament_color, ornament_seed, approved_at")
+    .select("letter_id, recipient_id, letter_content, ornament_type, ornament_color, ornament_seed, approved_at")
     .order("approved_at", { ascending: false })
     .order("letter_id", { ascending: false })
     .range(from, from + pageSize); // one extra row tells us if there's another page
@@ -125,6 +126,7 @@ export async function getRecentLetters(page = 0, pageSize = 48): Promise<{ lette
         color: safeColor(r.ornament_color as string),
         seed: r.ornament_seed as number,
         approvedAt: r.approved_at as string,
+        content: r.letter_content as string,
         recipient: names.get(r.recipient_id as string)!,
       })),
   };

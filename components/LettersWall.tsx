@@ -69,23 +69,36 @@ export default function LettersWall({ initial, initialHasMore }: { initial: Wall
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-        {letters.map((l, i) => (
-          <li key={l.id} className="rise" style={{ animationDelay: `${Math.min(i, 24) * 30}ms` }}>
-            <button
-              type="button"
-              onClick={() => setOpen(i)}
-              className="card group flex w-full flex-col items-center px-3 pb-4 pt-3 text-center transition hover:-translate-y-1 hover:shadow-glow focus:outline-none focus-visible:ring-4 focus-visible:ring-forest/20"
-              aria-label={`Open a letter for ${l.recipient.name}`}
-            >
-              <span className="origin-top transition-transform duration-500 group-hover:rotate-6">
-                <OrnamentIcon type={l.type} color={l.color} seed={l.seed} uid={`wall-${l.id.slice(0, 8)}-${i}`} size={62} />
-              </span>
-              <span className="mt-1 font-sans text-[11px] font-bold uppercase tracking-[0.16em] text-ink/40">A letter for</span>
-              <span className="mt-0.5 line-clamp-2 break-words font-serif text-lg font-semibold leading-tight text-forest">{l.recipient.name}</span>
-            </button>
-          </li>
-        ))}
+      <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {letters.map((l, i) => {
+          const long = l.content.length > 320 || l.content.split("\n").length > 8;
+          return (
+            <li key={l.id} className="rise" style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
+              <article className="paper relative flex h-full flex-col overflow-hidden rounded-[22px] border border-[#E6D6B5] px-6 pb-5 pt-7 shadow-card transition hover:-translate-y-1 hover:shadow-glow">
+                <div
+                  className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-[repeating-linear-gradient(90deg,#B3282D_0_14px,#FFFAF0_14px_22px,#2F6B4F_22px_36px,#FFFAF0_36px_44px)] opacity-80"
+                  aria-hidden="true"
+                />
+                <div className="flex items-start justify-between gap-3">
+                  <p className="font-hand text-3xl leading-tight text-forest">Dear {l.recipient.name},</p>
+                  <OrnamentIcon type={l.type} color={l.color} seed={l.seed} size={46} className="-mt-5 shrink-0" />
+                </div>
+                <p className={`mt-3 whitespace-pre-wrap break-words font-hand text-[22px] leading-[1.4] text-ink ${long ? "line-clamp-[8]" : ""}`}>{l.content}</p>
+                <p className="mt-4 text-right font-hand text-xl text-berry">— someone who wanted you to know ♡</p>
+                <div className="mt-auto flex items-center justify-between gap-2 border-t border-dashed border-[#DCCBA6] pt-3 font-sans text-sm">
+                  <Link href={`/tree/${l.recipient.slug}`} className="font-semibold text-forest hover:underline">
+                    {l.recipient.name.split(" ")[0]}&apos;s tree →
+                  </Link>
+                  {long && (
+                    <button type="button" onClick={() => setOpen(i)} className="font-semibold text-berry hover:underline">
+                      Read the whole letter
+                    </button>
+                  )}
+                </div>
+              </article>
+            </li>
+          );
+        })}
       </ul>
 
       {hasMore && (

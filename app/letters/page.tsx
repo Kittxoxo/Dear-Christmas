@@ -18,12 +18,12 @@ export default async function LettersPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-5 pt-10 sm:px-8">
+    <div className="mx-auto max-w-7xl px-5 pt-10 sm:px-8">
       <div className="mx-auto max-w-2xl text-center">
         <p className="eyebrow">See all letters</p>
         <h1 className="mt-3 font-serif text-5xl font-semibold italic text-forest sm:text-6xl">Every ornament so far</h1>
         <p className="mt-4 font-sans text-lg text-ink/70">
-          The newest letters hang first. Tap an ornament to read it. Every sender stays anonymous.
+          The newest letters come first. Every sender stays anonymous.
         </p>
       </div>
       <div className="mt-10">

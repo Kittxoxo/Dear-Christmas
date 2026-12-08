@@ -4,8 +4,7 @@ import { useId, useMemo, type KeyboardEvent } from "react";
 import type { OrnamentData } from "@/lib/ornaments";
 import { seeded } from "@/lib/ornaments";
 import { CENTER_X, TIERS, garlandCount, giftCount, halfWidthAt, ornamentScale, slotFor } from "@/lib/treeLayout";
-import { FoxFigure } from "./Fox";
-import { OrnamentShape } from "./Ornament";
+import { OrnamentShape, ornamentBox } from "./Ornament";
 
 export interface TreeOrnament extends OrnamentData {
   isNew?: boolean;
@@ -43,14 +42,14 @@ function starPoints(cx: number, cy: number, R: number, r: number) {
 }
 
 const GARLAND_Y = [150, 225, 305, 385];
-const LIGHT_COLORS = ["#FFF4D6", "#FFE3A3", "#FFF4D6", "#F7C873", "#FFF4D6", "#FFB4A2"];
-const GIFTS = [
-  { x: 112, w: 46, h: 34, c: "#B3282D", ribbon: "#E6CD94" },
-  { x: 250, w: 40, h: 40, c: "#2F6B4F", ribbon: "#E6CD94" },
-  { x: 150, w: 30, h: 24, c: "#C9A45C", ribbon: "#B3282D" },
-  { x: 290, w: 34, h: 26, c: "#F3EBDD", ribbon: "#B3282D" },
-  { x: 76, w: 32, h: 26, c: "#2A3E6B", ribbon: "#E6CD94" },
-  { x: 36, w: 34, h: 28, c: "#7A3E5B", ribbon: "#F3EBDD" },
+// Hand-drawn gifts (art by Kitt Dumas): [file, x, width, height]
+const GIFTS: [string, number, number, number][] = [
+  ["red-stripes", 104, 50, 65],
+  ["green", 238, 50, 52],
+  ["yellow", 152, 34, 50],
+  ["blue", 280, 60, 46],
+  ["red", 66, 28, 57],
+  ["red-stripes", 34, 34, 44],
 ];
 
 export default function ChristmasTree({ ornaments, onSelect, decorative, className, label }: Props) {
@@ -64,16 +63,8 @@ export default function ChristmasTree({ ornaments, onSelect, decorative, classNa
   const garlandData = useMemo(
     () =>
       GARLAND_Y.slice(0, garlands).map((y, gi) => {
-        const left = { x: CENTER_X - halfWidthAt(y) + 8, y };
-        const right = { x: CENTER_X + halfWidthAt(y + 22) - 8, y: y + 22 };
-        const ctrl = { x: CENTER_X, y: y + 38 };
-        const bulbs = Array.from({ length: 9 }, (_, i) => {
-          const t = (i + 0.5) / 9;
-          const x = (1 - t) ** 2 * left.x + 2 * (1 - t) * t * ctrl.x + t ** 2 * right.x;
-          const yy = (1 - t) ** 2 * left.y + 2 * (1 - t) * t * ctrl.y + t ** 2 * right.y;
-          return { x, y: yy + 2, color: LIGHT_COLORS[(i + gi) % LIGHT_COLORS.length], delay: ((i * 7 + gi * 3) % 10) / 4 };
-        });
-        return { d: `M${left.x} ${left.y} Q ${ctrl.x} ${ctrl.y} ${right.x} ${right.y}`, bulbs };
+        const hw = halfWidthAt(y + 10) - 6;
+        return { x: CENTER_X - hw, y, w: hw * 2, tilt: gi % 2 === 0 ? 4 : -4 };
       }),
     [garlands],
   );
@@ -160,20 +151,26 @@ export default function ChristmasTree({ ornaments, onSelect, decorative, classNa
         </g>
       ))}
 
-      {/* Garlands + fairy lights (more appear as more letters arrive) */}
+      {/* Hand-drawn light strings (more appear as more letters arrive) */}
       {garlandData.map((g, gi) => (
-        <g key={gi}>
-          <path d={g.d} fill="none" stroke="#E6CD94" strokeWidth={1.4} strokeOpacity={0.75} strokeDasharray="1 3" strokeLinecap="round" />
-          <path d={g.d} fill="none" stroke="#3B2A1A" strokeWidth={0.6} strokeOpacity={0.5} />
-          {g.bulbs.map((b, bi) => (
-            <circle key={bi} cx={b.x} cy={b.y} r={2.6} fill={b.color} className="twinkle" style={{ animationDelay: `${b.delay}s` }} filter={`url(#glow-${uid})`} />
-          ))}
-        </g>
+        <image
+          key={gi}
+          href="/art/deco/lights-long.png"
+          x={g.x}
+          y={g.y}
+          width={g.w}
+          height={g.w * 0.118}
+          transform={`rotate(${g.tilt} ${g.x + g.w / 2} ${g.y})`}
+          className="twinkle-soft"
+          style={{ animationDelay: `${gi * 0.7}s` }}
+          preserveAspectRatio="none"
+        />
       ))}
 
       {/* Ornaments */}
       {placed.map(({ o, i, x, y, r, stringLen, swayDelay }) => {
-        const hookY = -r - stringLen - 2;
+        const box = ornamentBox(o.type, r);
+        const hookY = box.top - stringLen;
         const interactive = !decorative && !!onSelect;
         return (
           <g key={o.id} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
@@ -192,10 +189,10 @@ export default function ChristmasTree({ ornaments, onSelect, decorative, classNa
                   : {})}
               >
                 {/* invisible larger hit area for fingers */}
-                {interactive && <circle r={Math.max(r + 6, 18)} cy={-2} fill="transparent" />}
-                <line x1={0} y1={hookY} x2={0} y2={-r * 0.9} stroke="#8E6E2E" strokeWidth={0.7} />
+                {interactive && <circle r={Math.max(r + 8, 18)} fill="transparent" />}
+                <line x1={0} y1={hookY} x2={0} y2={box.top + (box.loop ? 3 : 1)} stroke="#8E6E2E" strokeWidth={0.7} />
                 <circle cy={hookY} r={1.2} fill="#8E6E2E" />
-                <OrnamentShape type={o.type} color={o.color} seed={o.seed} r={r} uid={`${uid}-${o.id.slice(0, 8)}-${i}`} />
+                <OrnamentShape type={o.type} seed={o.seed} r={r} />
                 {interactive && <circle r={r + 4} className="ornament-focus" fill="none" stroke="#FFF4D6" strokeWidth={1.5} />}
                 {o.isNew && (
                   <g className="sparkle" transform={`translate(${r * 0.9} ${-r * 0.9})`}>
@@ -209,17 +206,12 @@ export default function ChristmasTree({ ornaments, onSelect, decorative, classNa
       })}
 
       {/* Gifts appear under well-loved trees */}
-      {GIFTS.slice(0, gifts).map((g, i) => (
-        <g key={i} className="gift-pop" style={{ animationDelay: `${300 + i * 120}ms` }}>
-          <rect x={g.x} y={470 - g.h} width={g.w} height={g.h} rx={2} fill={g.c} />
-          <rect x={g.x + g.w / 2 - 3} y={470 - g.h} width={6} height={g.h} fill={g.ribbon} />
-          <rect x={g.x} y={470 - g.h * 0.62} width={g.w} height={5} fill={g.ribbon} />
-          <path d={`M${g.x + g.w / 2} ${470 - g.h} c -10 -10 -14 0 0 0 c 14 0 10 -10 0 0`} fill="none" stroke={g.ribbon} strokeWidth={3} />
-        </g>
+      {GIFTS.slice(0, gifts).map(([file, x, w, h], i) => (
+        <image key={i} href={`/art/gifts/${file}.png`} x={x} y={474 - h} width={w} height={h} className="gift-pop" style={{ animationDelay: `${300 + i * 120}ms` }} />
       ))}
 
-      {/* The CSC-SOC fox keeps every tree company */}
-      <FoxFigure transform="translate(352 473) scale(1.15)" />
+      {/* Felix, the CSC-SOC fox (art by Kitt Dumas), keeps every tree company */}
+      <image href="/art/felix/felix-1.png" x={322} y={398} width={70} height={84} className="felix-bob" />
 
       {/* Star: unlit until the first letter is approved */}
       <g transform="translate(0 0)">

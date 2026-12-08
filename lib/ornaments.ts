@@ -1,6 +1,7 @@
 import type { Category } from "./constants";
 
-export const ORNAMENT_TYPES = ["bauble", "striped", "dotted", "star", "bell", "drop", "heart", "gift", "snowflake", "fox"] as const;
+// Hand-drawn ornaments by Kitt Dumas (files in /public/art/ornaments).
+export const ORNAMENT_TYPES = ["red", "purple", "zigzag", "star", "bell", "candycane", "snowflake"] as const;
 export type OrnamentType = (typeof ORNAMENT_TYPES)[number];
 
 export const ORNAMENT_COLORS = {
@@ -48,8 +49,38 @@ export function assignOrnament(category: Category | null): { type: OrnamentType;
   return { type, color, seed };
 }
 
+/** Width/height of each ornament drawing, and whether it has its own hanging loop. */
+export const ORNAMENT_ART: Record<OrnamentType, { w: number; h: number; loop: boolean }> = {
+  red: { w: 167, h: 220, loop: true },
+  purple: { w: 174, h: 220, loop: true },
+  zigzag: { w: 179, h: 220, loop: true },
+  star: { w: 220, h: 209, loop: false },
+  bell: { w: 170, h: 220, loop: true },
+  candycane: { w: 110, h: 220, loop: true },
+  snowflake: { w: 215, h: 220, loop: false },
+};
+
+// Letters sent before the hand-drawn set keep a matching ornament.
+const LEGACY_TYPES: Record<string, OrnamentType> = {
+  bauble: "red",
+  striped: "zigzag",
+  dotted: "purple",
+  star: "star",
+  bell: "bell",
+  drop: "candycane",
+  heart: "red",
+  gift: "purple",
+  snowflake: "snowflake",
+  fox: "star",
+};
+
 export function safeType(t: string): OrnamentType {
-  return (ORNAMENT_TYPES as readonly string[]).includes(t) ? (t as OrnamentType) : "bauble";
+  if ((ORNAMENT_TYPES as readonly string[]).includes(t)) return t as OrnamentType;
+  return LEGACY_TYPES[t] ?? "red";
+}
+
+export function ornamentSrc(t: OrnamentType): string {
+  return `/art/ornaments/${t}.png`;
 }
 export function safeColor(c: string): OrnamentColor {
   return c in ORNAMENT_COLORS ? (c as OrnamentColor) : "gold";
