@@ -12,7 +12,7 @@ export default function Footer() {
           A Christmas initiative of the <strong className="text-forest">{COUNCIL_NAME}</strong> ({COUNCIL_SHORT}) · {UNIVERSITY}
         </p>
         <p className="text-xs text-ink/50">
-          Letters are anonymous and reviewed by the council before they appear. ·{" "}
+          Letters are anonymous to everyone and reviewed by the council before they appear. ·{" "}
           <Link href="/write#privacy" className="underline decoration-dotted underline-offset-2 hover:text-forest">
             How we keep it kind &amp; private
           </Link>

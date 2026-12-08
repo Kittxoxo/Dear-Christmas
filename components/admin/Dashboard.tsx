@@ -22,6 +22,7 @@ interface AdminLetter {
   reviewed_at: string | null;
   approved_at: string | null;
   recipients: { recipient_id: string; recipient_name: string; slug: string };
+  sender: { tag: string; count: number; blocked: boolean } | null;
 }
 
 interface Stats {
@@ -107,7 +108,48 @@ function Highlighted({ text }: { text: string }) {
   );
 }
 
-function LetterRow({ letter, onDone }: { letter: AdminLetter; onDone: (msg: string) => void }) {
+function LetterRow({ letter, onDone, onFilterSender }: { letter: AdminLetter; onDone: (msg: string) => void; onFilterSender: (tag: string) => void }) {
+  const [reveal, setReveal] = useState<{ ip: string; device: string; userAgent: string; recordedAt: string } | null>(null);
+
+  const revealSender = async () => {
+    const reason = window.prompt(
+      "Why do you need to see this sender's network record?\n\nOnly do this for threats, harassment or serious harm. Your name and reason are saved in the moderation history.",
+    );
+    if (!reason) return;
+    try {
+      const data = await api<{ ip: string; device: string; userAgent: string; recordedAt: string }>(`/api/admin/letters/${letter.letter_id}/reveal`, {
+        method: "POST",
+        body: JSON.stringify({ reason }),
+      });
+      setReveal(data);
+    } catch (e) {
+      setErr((e as Error).message);
+    }
+  };
+
+  const toggleBlock = async () => {
+    if (!letter.sender) return;
+    const tag = letter.sender.tag;
+    if (letter.sender.blocked) {
+      if (!window.confirm(`Unblock sender #${tag}? Their new letters will go to Pending again.`)) return;
+      try {
+        await api("/api/admin/senders", { method: "DELETE", body: JSON.stringify({ tag }) });
+        onDone(`Unblocked sender #${tag}`);
+      } catch (e) {
+        setErr((e as Error).message);
+      }
+      return;
+    }
+    const reason = window.prompt(`Block sender #${tag}? Their future letters will be rejected automatically.\n\nReason (saved in the history):`);
+    if (reason === null) return;
+    try {
+      await api("/api/admin/senders", { method: "POST", body: JSON.stringify({ tag, reason }) });
+      onDone(`Blocked sender #${tag}`);
+    } catch (e) {
+      setErr((e as Error).message);
+    }
+  };
+
   const [note, setNote] = useState(letter.moderation_note ?? "");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -167,6 +209,18 @@ function LetterRow({ letter, onDone }: { letter: AdminLetter; onDone: (msg: stri
               {letter.recipients.recipient_name}
             </Link>
             {letter.letter_category && <span className="rounded-full bg-berry/10 px-2.5 py-0.5 text-xs font-bold text-berry">{letter.letter_category}</span>}
+            {letter.sender && (
+              <button
+                type="button"
+                onClick={() => onFilterSender(letter.sender!.tag)}
+                title="Show every letter from this sender"
+                className={`rounded-full px-2.5 py-0.5 font-mono text-xs font-bold ${letter.sender.blocked ? "bg-ink text-cream" : "bg-forest/10 text-forest hover:bg-forest/20"}`}
+              >
+                Sender #{letter.sender.tag}
+                {letter.sender.count > 1 ? ` · ${letter.sender.count} letters` : ""}
+                {letter.sender.blocked ? " · blocked" : ""}
+              </button>
+            )}
             {letter.flags.map((f) => (
               <span key={f} className="rounded-full bg-berry px-2.5 py-0.5 text-xs font-bold text-cream">
                 ⚠ {FLAG_LABELS[f] ?? f}
@@ -213,6 +267,16 @@ function LetterRow({ letter, onDone }: { letter: AdminLetter; onDone: (msg: stri
               Save note
             </button>
             <span className="flex-1" />
+            {letter.sender && (
+              <>
+                <button disabled={busy} onClick={toggleBlock} className={`${btn} text-ink/60 hover:bg-ink/5`}>
+                  {letter.sender.blocked ? "Unblock sender" : "Block sender"}
+                </button>
+                <button disabled={busy} onClick={revealSender} className={`${btn} text-ink/60 hover:bg-ink/5`} title="Only for threats or serious harm. Logged.">
+                  Network info
+                </button>
+              </>
+            )}
             <button onClick={toggleHistory} className={`${btn} text-ink/60 hover:bg-ink/5`}>
               {history ? "Hide history" : "History"}
             </button>
@@ -221,6 +285,21 @@ function LetterRow({ letter, onDone }: { letter: AdminLetter; onDone: (msg: stri
             </button>
           </div>
 
+          {reveal && (
+            <div className="mt-3 rounded-2xl border border-berry/30 bg-berry/5 px-4 py-3 font-sans text-sm text-ink/80">
+              <p className="font-bold text-berry">Confidential: for serious cases only. This view was logged.</p>
+              <p className="mt-1">
+                <strong>Network address (IP):</strong> <span className="font-mono">{reveal.ip}</span>
+              </p>
+              <p>
+                <strong>Device:</strong> {reveal.device}
+              </p>
+              <p className="text-xs text-ink/55">Recorded {fmt(reveal.recordedAt)}. School Wi-Fi and mobile data are shared by many people, so an IP alone rarely identifies one person.</p>
+              <button type="button" onClick={() => setReveal(null)} className="mt-2 text-xs font-semibold text-berry hover:underline">
+                Hide
+              </button>
+            </div>
+          )}
           {history && (
             <ol className="mt-3 space-y-1 border-l-2 border-gold/40 pl-4 font-sans text-xs text-ink/70">
               {history.map((h) => (
@@ -244,6 +323,8 @@ export default function Dashboard() {
   const [q, setQ] = useState("");
   const [query, setQuery] = useState("");
   const [flagged, setFlagged] = useState(false);
+  const [sender, setSender] = useState("");
+  const [needsMigration, setNeedsMigration] = useState(false);
   const [page, setPage] = useState(0);
   const [letters, setLetters] = useState<AdminLetter[]>([]);
   const [total, setTotal] = useState(0);
@@ -261,12 +342,14 @@ export default function Dashboard() {
       const params = new URLSearchParams({ status, page: String(page) });
       if (query) params.set("q", query);
       if (flagged) params.set("flagged", "1");
+      if (sender) params.set("sender", sender);
       const [list, st, hist] = await Promise.all([
-        api<{ letters: AdminLetter[]; total: number }>(`/api/admin/letters?${params}`),
+        api<{ letters: AdminLetter[]; total: number; needsMigration?: boolean }>(`/api/admin/letters?${params}`),
         api<Stats>("/api/admin/stats"),
         api<{ history: HistoryRow[] }>("/api/admin/history"),
       ]);
       setLetters(list.letters);
+      setNeedsMigration(!!list.needsMigration);
       setTotal(list.total);
       setStats(st);
       setActivity(hist.history);
@@ -275,7 +358,7 @@ export default function Dashboard() {
     } finally {
       setLoading(false);
     }
-  }, [status, query, flagged, page]);
+  }, [status, query, flagged, page, sender]);
 
   useEffect(() => {
     load();
@@ -352,6 +435,21 @@ export default function Dashboard() {
             </a>
           </div>
 
+          {needsMigration && (
+            <p className="mt-4 rounded-xl bg-gold/15 px-4 py-3 font-sans text-sm text-ink/80">
+              One-time setup needed: run <strong>supabase/migration-002-sender-safety.sql</strong> in the Supabase SQL Editor to turn on sender tags and network records.
+            </p>
+          )}
+          {sender && (
+            <p className="mt-4 flex items-center justify-between rounded-xl bg-forest/10 px-4 py-2 font-sans text-sm text-forest">
+              <span>
+                Showing every letter from <strong className="font-mono">Sender #{sender}</strong>
+              </span>
+              <button type="button" onClick={() => setSender("")} className="font-semibold hover:underline">
+                Clear
+              </button>
+            </p>
+          )}
           {error && <p className="mt-4 rounded-xl bg-berry/10 px-4 py-3 font-sans text-sm font-semibold text-berry">{error}</p>}
 
           <ul className="mt-4 space-y-4">
@@ -360,7 +458,16 @@ export default function Dashboard() {
               <li className="card px-6 py-10 text-center font-sans text-ink/60">{status === "pending" ? "🎉 The queue is empty. Every letter has been reviewed!" : "No letters here."}</li>
             )}
             {letters.map((l) => (
-              <LetterRow key={`${l.letter_id}-${l.moderation_status}`} letter={l} onDone={done} />
+              <LetterRow
+                key={`${l.letter_id}-${l.moderation_status}-${l.sender?.blocked ? "b" : ""}`}
+                letter={l}
+                onDone={done}
+                onFilterSender={(tag) => {
+                  setSender(tag);
+                  setStatus("all");
+                  setPage(0);
+                }}
+              />
             ))}
           </ul>
 

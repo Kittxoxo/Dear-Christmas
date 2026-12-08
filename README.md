@@ -75,6 +75,15 @@ Open http://localhost:3000. The council dashboard is at http://localhost:3000/ad
 
 ---
 
+## Sender safety (anonymous tags + encrypted network records)
+Run **`supabase/migration-002-sender-safety.sql`** once in the Supabase SQL Editor (new projects get it from `schema.sql`).
+
+- Every letter gets an anonymous **Sender #XXXXXX** tag in the dashboard: a one-way code of the sender's network + device. Click it to see all letters from that sender, or **Block sender** to auto-reject their future letters.
+- The IP address and device info are stored **encrypted** (AES-256-GCM; the key lives in the website's settings, not the database). **Network info** opens it for one letter only after an admin writes a reason, and every view is saved in the moderation history.
+- Everything is deleted automatically after **45 days** (and immediately when a letter is deleted).
+- Optional: set `SENDER_ENCRYPTION_KEY` in Vercel to a long random string. If you change it later, older records can no longer be opened.
+- The Write page tells students exactly what is kept. Keep that text accurate if you change any of this.
+
 ## Moderation guide for council admins
 - New letters land in **Pending**. Letters marked ⚠ were auto-flagged (possible threats, harassment, profanity in English/Filipino/Kapampangan, phone numbers, emails, @handles, addresses, ID numbers, links or spam). Flagged words are highlighted. The screen only flags letters; a person always makes the decision.
 - **Approve** hangs the ornament immediately. **Archive** takes an approved ornament back off the tree without deleting it. **Reject** keeps it private forever unless restored. **Delete** removes it permanently, but a record stays in the history.

@@ -438,3 +438,41 @@ alter default privileges in schema public revoke all on functions from public, a
 --  Change a password later:
 --    select public.set_admin_password('csc-admin', 'a-new-long-password');
 -- ════════════════════════════════════════════════════════════════════
+
+-- ════════════════════════════════════════════════════════════════════
+--  Sender safety (anonymous sender tags, blocking, encrypted network
+--  records). Same content as supabase/migration-002-sender-safety.sql.
+-- ════════════════════════════════════════════════════════════════════
+create table if not exists public.sender_records (
+  letter_id      uuid primary key references public.letters(letter_id) on delete cascade,
+  sender_tag     text not null,
+  ip_encrypted   text,
+  ua_encrypted   text,
+  created_at     timestamptz not null default now()
+);
+create index if not exists sender_records_tag on public.sender_records (sender_tag);
+create index if not exists sender_records_age on public.sender_records (created_at);
+
+create table if not exists public.blocked_senders (
+  sender_tag      text primary key,
+  reason          text,
+  admin_id        uuid references public.admins(admin_id) on delete set null,
+  admin_username  text,
+  created_at      timestamptz not null default now()
+);
+
+alter table public.sender_records  enable row level security;
+alter table public.blocked_senders enable row level security;
+
+revoke all on public.sender_records  from anon, authenticated;
+revoke all on public.blocked_senders from anon, authenticated;
+grant  all on public.sender_records  to service_role;
+grant  all on public.blocked_senders to service_role;
+
+-- 45-day clean-up (also called by the website on every new letter)
+create or replace function public.purge_old_sender_records()
+returns void language sql security definer set search_path = public as $$
+  delete from sender_records where created_at < now() - interval '45 days';
+$$;
+revoke all on function public.purge_old_sender_records() from public, anon, authenticated;
+grant execute on function public.purge_old_sender_records() to service_role;

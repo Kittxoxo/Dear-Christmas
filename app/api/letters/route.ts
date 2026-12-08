@@ -4,6 +4,7 @@ import { error, json, rateLimit, readJson, UUID_RE, safe } from "@/lib/http";
 import { flagKinds } from "@/lib/moderation";
 import { displayName, normalizeName, slugify, validateRecipientName } from "@/lib/names";
 import { assignOrnament } from "@/lib/ornaments";
+import { isBlocked, recordSender, senderTag } from "@/lib/sender";
 
 export const dynamic = "force-dynamic";
 
@@ -79,6 +80,7 @@ export const POST = safe(async function postHandler(req: Request) {
   }
 
   const row = data[0] as {
+    letter_id: string;
     recipient_name: string;
     slug: string;
     ornament_type: string;
@@ -86,6 +88,27 @@ export const POST = safe(async function postHandler(req: Request) {
     ornament_seed: number;
     duplicate: boolean;
   };
+
+  // Safety record for the council (anonymous tag + encrypted network info, kept 45 days).
+  if (!row.duplicate) {
+    const tag = senderTag(req);
+    await recordSender(req, row.letter_id, tag);
+    if (await isBlocked(tag)) {
+      // Blocked sender: the letter is kept for the council but never published.
+      await db()
+        .from("letters")
+        .update({ moderation_status: "rejected", moderation_note: `Automatically rejected: sender #${tag} is blocked.`, reviewed_at: new Date().toISOString() })
+        .eq("letter_id", row.letter_id);
+      await db().from("moderation_history").insert({
+        letter_id: row.letter_id,
+        recipient_name: row.recipient_name,
+        action: "reject",
+        from_status: "pending",
+        to_status: "rejected",
+        note: `Automatic: sender #${tag} is blocked`,
+      });
+    }
+  }
 
   // Note: the letter id is NOT returned, so a sender can't later be linked to an ornament.
   return json({
