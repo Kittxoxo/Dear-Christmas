@@ -128,6 +128,10 @@ export default function RecipientsManager() {
 
   return (
     <div className="space-y-6">
+      <div>
+        <h1 className="font-serif text-3xl font-semibold italic text-forest sm:text-4xl">Recipients</h1>
+        <p className="mt-1 font-sans text-sm text-ink/60">Fix how names are shown, and merge duplicates so each person has one tree.</p>
+      </div>
       {dupes.length > 0 && (
         <section className="card px-5 py-5">
           <h2 className="font-serif text-xl font-semibold text-forest">Possible duplicates</h2>

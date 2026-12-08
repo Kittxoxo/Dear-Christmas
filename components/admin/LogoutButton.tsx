@@ -12,7 +12,7 @@ export default function LogoutButton() {
         router.replace("/admin/login");
         router.refresh();
       }}
-      className="rounded-full bg-cream/10 px-3 py-1.5 font-semibold hover:bg-cream/20"
+      className="rounded-full bg-berry px-4 py-1.5 font-semibold text-cream hover:bg-berry-deep"
     >
       Sign out
     </button>

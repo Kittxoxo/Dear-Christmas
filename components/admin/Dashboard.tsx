@@ -154,6 +154,7 @@ function LetterRow({ letter, onDone, onFilterSender, onFilterDevice }: { letter:
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [history, setHistory] = useState<HistoryRow[] | null>(null);
+  const [more, setMore] = useState(false);
 
   const act = async (action: "approve" | "reject" | "archive" | "restore" | "note") => {
     setBusy(true);
@@ -191,30 +192,40 @@ function LetterRow({ letter, onDone, onFilterSender, onFilterDevice }: { letter:
   const btn = "rounded-full px-4 py-2 font-sans text-sm font-bold transition disabled:opacity-50";
 
   return (
-    <li className="card overflow-hidden">
-      <div className="flex flex-col gap-4 p-5 sm:flex-row">
-        <div className="flex shrink-0 flex-row items-center gap-3 sm:w-40 sm:flex-col sm:items-start">
-          <OrnamentIcon type={safeType(letter.ornament_type)} color={safeColor(letter.ornament_color)} seed={letter.ornament_seed} uid={`adm-${letter.letter_id.slice(0, 8)}`} size={40} />
-          <div className="font-sans text-xs text-ink/60">
-            <span className={`inline-block rounded-full px-2 py-0.5 font-bold uppercase tracking-wider ${STATUS_STYLE[s]}`}>{s}</span>
-            <div className="mt-1">Sent {fmt(letter.submission_date)}</div>
-            {letter.reviewed_at && <div>Reviewed {fmt(letter.reviewed_at)}</div>}
+    <li className={`card overflow-hidden border-l-[6px] ${s === "pending" ? (letter.flags.length ? "border-l-berry" : "border-l-gold") : s === "approved" ? "border-l-forest" : "border-l-ink/20"}`}>
+      <div className="p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <OrnamentIcon type={safeType(letter.ornament_type)} color={safeColor(letter.ornament_color)} seed={letter.ornament_seed} size={36} />
+            <div className="min-w-0">
+              <p className="font-sans text-xs text-ink/50">
+                To{" "}
+                <Link href={`/tree/${letter.recipients.slug}`} target="_blank" className="font-serif text-lg font-semibold text-forest hover:underline">
+                  {letter.recipients.recipient_name}
+                </Link>
+              </p>
+              <p className="font-sans text-xs text-ink/50">
+                Sent {fmt(letter.submission_date)}
+                {letter.reviewed_at ? ` · Reviewed ${fmt(letter.reviewed_at)}` : ""}
+              </p>
+            </div>
           </div>
+          <span className={`rounded-full px-2.5 py-1 font-sans text-[11px] font-bold uppercase tracking-wider ${STATUS_STYLE[s]}`}>{s}</span>
         </div>
 
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2 font-sans text-sm">
-            <span className="text-ink/60">To</span>
-            <Link href={`/tree/${letter.recipients.slug}`} target="_blank" className="font-serif text-lg font-semibold text-forest hover:underline">
-              {letter.recipients.recipient_name}
-            </Link>
-            {letter.letter_category && <span className="rounded-full bg-berry/10 px-2.5 py-0.5 text-xs font-bold text-berry">{letter.letter_category}</span>}
+        {(letter.flags.length > 0 || letter.sender) && (
+          <div className="mt-3 flex flex-wrap items-center gap-1.5 font-sans">
+            {letter.flags.map((f) => (
+              <span key={f} className="rounded-full bg-berry px-2.5 py-0.5 text-xs font-bold text-cream">
+                ⚠ {FLAG_LABELS[f] ?? f}
+              </span>
+            ))}
             {letter.sender && (
               <button
                 type="button"
                 onClick={() => onFilterSender(letter.sender!.tag)}
                 title="Show every letter from this sender"
-                className={`rounded-full px-2.5 py-0.5 font-mono text-xs font-bold ${letter.sender.blocked ? "bg-ink text-cream" : "bg-forest/10 text-forest hover:bg-forest/20"}`}
+                className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold ${letter.sender.blocked ? "bg-ink text-cream" : "bg-forest/10 text-forest hover:bg-forest/20"}`}
               >
                 Sender #{letter.sender.tag}
                 {letter.sender.count > 1 ? ` · ${letter.sender.count} letters` : ""}
@@ -226,75 +237,88 @@ function LetterRow({ letter, onDone, onFilterSender, onFilterDevice }: { letter:
                 type="button"
                 onClick={() => onFilterDevice(letter.sender!.device!.tag)}
                 title="Show every letter from this device (same phone or browser, any network)"
-                className="rounded-full bg-gold/20 px-2.5 py-0.5 font-mono text-xs font-bold text-gold-deep hover:bg-gold/30"
+                className="rounded-full bg-gold/20 px-2.5 py-0.5 font-mono text-[11px] font-bold text-gold-deep hover:bg-gold/30"
               >
                 Device #{letter.sender.device.tag}
                 {letter.sender.device.count > 1 ? ` · ${letter.sender.device.count} letters` : ""}
               </button>
             )}
-            {letter.flags.map((f) => (
-              <span key={f} className="rounded-full bg-berry px-2.5 py-0.5 text-xs font-bold text-cream">
-                ⚠ {FLAG_LABELS[f] ?? f}
-              </span>
-            ))}
           </div>
-          <div className="paper mt-3 rounded-2xl border border-[#EADBBB] px-4 py-3">
-            <Highlighted text={letter.letter_content} />
-          </div>
-          <label className="mt-3 block">
-            <span className="sr-only">Internal moderation note</span>
-            <textarea
-              value={note}
-              onChange={(e) => setNote(e.target.value.slice(0, 1000))}
-              rows={1}
-              placeholder="Internal note (only council admins see this)"
-              className="field resize-y py-2 text-sm"
-            />
-          </label>
-          {err && <p className="mt-2 font-sans text-sm font-semibold text-berry">{err}</p>}
+        )}
 
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            {s !== "approved" && (
-              <button disabled={busy} onClick={() => act("approve")} className={`${btn} bg-forest text-cream hover:bg-forest-deep`}>
-                ✓ Approve
-              </button>
-            )}
-            {s !== "rejected" && (
-              <button disabled={busy} onClick={() => act("reject")} className={`${btn} bg-berry text-cream hover:bg-berry-deep`}>
-                ✕ Reject
-              </button>
-            )}
-            {s !== "archived" && (
-              <button disabled={busy} onClick={() => act("archive")} className={`${btn} border border-ink/20 text-ink/80 hover:bg-ink/5`}>
-                {s === "approved" ? "Remove from tree (archive)" : "Archive"}
-              </button>
-            )}
-            {s !== "pending" && (
-              <button disabled={busy} onClick={() => act("restore")} className={`${btn} border border-ink/20 text-ink/80 hover:bg-ink/5`}>
-                ↺ Back to pending
-              </button>
-            )}
-            <button disabled={busy || note === (letter.moderation_note ?? "")} onClick={() => act("note")} className={`${btn} text-forest hover:bg-forest/5`}>
-              Save note
+        <div className="paper mt-3 rounded-2xl border border-[#EADBBB] px-4 py-3">
+          <Highlighted text={letter.letter_content} />
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          {s !== "approved" && (
+            <button disabled={busy} onClick={() => act("approve")} className={`${btn} bg-forest px-5 text-cream hover:bg-forest-deep`}>
+              ✓ Approve
             </button>
-            <span className="flex-1" />
-            {letter.sender && (
-              <>
-                <button disabled={busy} onClick={toggleBlock} className={`${btn} text-ink/60 hover:bg-ink/5`}>
-                  {letter.sender.blocked ? "Unblock sender" : "Block sender"}
+          )}
+          {s !== "rejected" && (
+            <button disabled={busy} onClick={() => act("reject")} className={`${btn} bg-berry px-5 text-cream hover:bg-berry-deep`}>
+              ✕ Reject
+            </button>
+          )}
+          {s === "approved" && (
+            <button disabled={busy} onClick={() => act("archive")} className={`${btn} border border-ink/20 text-ink/80 hover:bg-ink/5`}>
+              Remove from tree
+            </button>
+          )}
+          {s !== "pending" && (
+            <button disabled={busy} onClick={() => act("restore")} className={`${btn} border border-ink/20 text-ink/80 hover:bg-ink/5`}>
+              ↺ Back to pending
+            </button>
+          )}
+          <button type="button" onClick={() => setMore((m) => !m)} className={`${btn} ml-auto text-ink/60 hover:bg-ink/5`} aria-expanded={more}>
+            {more ? "Less ▴" : "More ▾"}
+          </button>
+        </div>
+
+        {err && <p className="mt-2 font-sans text-sm font-semibold text-berry">{err}</p>}
+
+        {more && (
+          <div className="fade-in mt-3 rounded-2xl bg-ink/[0.03] p-3">
+            <div className="flex gap-2">
+              <label className="min-w-0 flex-1">
+                <span className="sr-only">Internal moderation note</span>
+                <input
+                  value={note}
+                  onChange={(e) => setNote(e.target.value.slice(0, 1000))}
+                  placeholder="Internal note (only admins see this)"
+                  className="field py-2 text-sm"
+                />
+              </label>
+              <button disabled={busy || note === (letter.moderation_note ?? "")} onClick={() => act("note")} className={`${btn} shrink-0 bg-white text-forest hover:bg-forest/5`}>
+                Save note
+              </button>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-1">
+              {s !== "archived" && s !== "approved" && (
+                <button disabled={busy} onClick={() => act("archive")} className={`${btn} text-ink/70 hover:bg-white`}>
+                  Archive
                 </button>
-                <button disabled={busy} onClick={revealSender} className={`${btn} text-ink/60 hover:bg-ink/5`} title="Only for threats or serious harm. Logged.">
-                  Network info
-                </button>
-              </>
-            )}
-            <button onClick={toggleHistory} className={`${btn} text-ink/60 hover:bg-ink/5`}>
-              {history ? "Hide history" : "History"}
-            </button>
-            <button disabled={busy} onClick={remove} className={`${btn} text-berry hover:bg-berry/10`}>
-              Delete
-            </button>
+              )}
+              {letter.sender && (
+                <>
+                  <button disabled={busy} onClick={toggleBlock} className={`${btn} text-ink/70 hover:bg-white`}>
+                    {letter.sender.blocked ? "Unblock sender" : "Block sender"}
+                  </button>
+                  <button disabled={busy} onClick={revealSender} className={`${btn} text-ink/70 hover:bg-white`} title="Only for threats or serious harm. Logged.">
+                    Network info
+                  </button>
+                </>
+              )}
+              <button onClick={toggleHistory} className={`${btn} text-ink/70 hover:bg-white`}>
+                {history ? "Hide history" : "History"}
+              </button>
+              <button disabled={busy} onClick={remove} className={`${btn} ml-auto text-berry hover:bg-berry/10`}>
+                Delete permanently
+              </button>
+            </div>
           </div>
+        )}
 
           {reveal && (
             <div className="mt-3 rounded-2xl border border-berry/30 bg-berry/5 px-4 py-3 font-sans text-sm text-ink/80">
@@ -326,7 +350,6 @@ function LetterRow({ letter, onDone, onFilterSender, onFilterDevice }: { letter:
               ))}
             </ol>
           )}
-        </div>
       </div>
     </li>
   );
@@ -394,61 +417,100 @@ export default function Dashboard() {
     load();
   };
 
-  const statCards = stats
-    ? [
-        { label: "Pending review", value: stats.pending, tone: "text-gold-deep" },
-        { label: "Flagged & pending", value: stats.flagged_pending, tone: "text-berry" },
-        { label: "Approved ornaments", value: stats.approved, tone: "text-forest" },
-        { label: "Trees with ornaments", value: stats.trees, tone: "text-forest" },
-        { label: "Total submissions", value: stats.total, tone: "text-ink" },
-        { label: "Last 24 hours", value: stats.today, tone: "text-ink" },
-        { label: "Rejected", value: stats.rejected, tone: "text-ink/70" },
-        { label: "Recipients", value: stats.recipients, tone: "text-ink/70" },
-      ]
-    : [];
+  const counts: Record<Status, number | undefined> = {
+    pending: stats?.pending,
+    approved: stats?.approved,
+    rejected: stats?.rejected,
+    archived: stats?.archived,
+    all: stats?.total,
+  };
 
   return (
     <div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {statCards.map((c) => (
-          <div key={c.label} className="card px-4 py-4">
-            <div className={`font-serif text-3xl font-semibold tabular-nums ${c.tone}`}>{c.value.toLocaleString()}</div>
-            <div className="font-sans text-xs font-semibold uppercase tracking-wider text-ink/50">{c.label}</div>
-          </div>
-        ))}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-serif text-3xl font-semibold italic text-forest sm:text-4xl">Letters</h1>
+          <p className="mt-1 font-sans text-sm text-ink/60">Approve kind letters so they hang on a tree. Nothing goes public until you approve it.</p>
+        </div>
+        <a href="/api/admin/export" download className="btn-ghost shrink-0 whitespace-nowrap px-4 py-2 text-sm" title="Download every letter as a spreadsheet backup">
+          ⬇ Download all (CSV)
+        </a>
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_300px]">
-        <section>
-          <div className="flex flex-wrap items-center gap-2">
-            {TABS.map((t) => (
-              <button
-                key={t.key}
-                onClick={() => {
-                  setStatus(t.key);
-                  setPage(0);
-                }}
-                className={`rounded-full px-4 py-2 font-sans text-sm font-bold transition ${status === t.key ? "bg-forest text-cream" : "bg-white/70 text-forest hover:bg-white"}`}
-              >
-                {t.label}
-                {t.key === "pending" && stats ? ` (${stats.pending})` : ""}
-              </button>
-            ))}
-            <label className="ml-auto flex items-center gap-2 font-sans text-sm font-semibold text-berry">
-              <input type="checkbox" checked={flagged} onChange={(e) => { setFlagged(e.target.checked); setPage(0); }} className="h-4 w-4 accent-[#B3282D]" />
-              Flagged only
-            </label>
+      {stats && (
+        <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <button
+            type="button"
+            onClick={() => {
+              setStatus("pending");
+              setFlagged(false);
+              setPage(0);
+            }}
+            className="rounded-3xl bg-forest px-5 py-4 text-left text-cream shadow-card transition hover:-translate-y-0.5"
+          >
+            <div className="font-serif text-4xl font-semibold tabular-nums">{stats.pending}</div>
+            <div className="font-sans text-xs font-bold uppercase tracking-wider text-cream/70">Waiting for review</div>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setStatus("pending");
+              setFlagged(true);
+              setPage(0);
+            }}
+            className={`rounded-3xl px-5 py-4 text-left shadow-card transition hover:-translate-y-0.5 ${stats.flagged_pending > 0 ? "bg-berry text-cream" : "card"}`}
+          >
+            <div className={`font-serif text-4xl font-semibold tabular-nums ${stats.flagged_pending > 0 ? "" : "text-ink/40"}`}>{stats.flagged_pending}</div>
+            <div className={`font-sans text-xs font-bold uppercase tracking-wider ${stats.flagged_pending > 0 ? "text-cream/75" : "text-ink/45"}`}>Flagged, need a closer look</div>
+          </button>
+          <div className="card px-5 py-4">
+            <div className="font-serif text-4xl font-semibold tabular-nums text-forest">{stats.approved}</div>
+            <div className="font-sans text-xs font-bold uppercase tracking-wider text-ink/45">
+              Ornaments on {stats.trees} tree{stats.trees === 1 ? "" : "s"}
+            </div>
           </div>
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by recipient name…" className="field" />
-            <a
-              href="/api/admin/export"
-              download
-              className="btn-ghost shrink-0 whitespace-nowrap py-2.5"
-              title="Download every letter (all statuses) as a spreadsheet backup"
-            >
-              ⬇ Download all letters (CSV)
-            </a>
+          <div className="card px-5 py-4">
+            <div className="font-serif text-4xl font-semibold tabular-nums text-ink">{stats.today}</div>
+            <div className="font-sans text-xs font-bold uppercase tracking-wider text-ink/45">New in the last 24 hours</div>
+          </div>
+        </div>
+      )}
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_320px]">
+        <section className="min-w-0">
+          <div className="card flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
+            <div className="flex flex-wrap gap-1">
+              {TABS.map((t) => (
+                <button
+                  key={t.key}
+                  onClick={() => {
+                    setStatus(t.key);
+                    setPage(0);
+                  }}
+                  className={`rounded-full px-3.5 py-1.5 font-sans text-sm font-bold transition ${status === t.key ? "bg-forest text-cream" : "text-forest hover:bg-forest/5"}`}
+                >
+                  {t.label}
+                  {counts[t.key] !== undefined && (
+                    <span className={`ml-1.5 rounded-full px-1.5 text-xs ${status === t.key ? "bg-cream/20" : "bg-forest/10"}`}>{counts[t.key]}</span>
+                  )}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-1 items-center gap-3">
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search recipient…" className="field min-w-0 flex-1 py-2 text-sm" />
+              <label className="flex shrink-0 items-center gap-2 font-sans text-sm font-semibold text-berry">
+                <input
+                  type="checkbox"
+                  checked={flagged}
+                  onChange={(e) => {
+                    setFlagged(e.target.checked);
+                    setPage(0);
+                  }}
+                  className="h-4 w-4 accent-[#B3282D]"
+                />
+                Flagged
+              </label>
+            </div>
           </div>
 
           {needsMigration && (
@@ -478,7 +540,7 @@ export default function Dashboard() {
           <ul className="mt-4 space-y-4">
             {loading && letters.length === 0 && <li className="font-sans text-ink/60">Loading letters…</li>}
             {!loading && letters.length === 0 && (
-              <li className="card px-6 py-10 text-center font-sans text-ink/60">{status === "pending" ? "🎉 The queue is empty. Every letter has been reviewed!" : "No letters here."}</li>
+              <li className="card px-6 py-10 text-center font-sans text-ink/60">{status === "pending" ? "All caught up! Every letter has been reviewed." : "No letters here."}</li>
             )}
             {letters.map((l) => (
               <LetterRow
@@ -516,9 +578,10 @@ export default function Dashboard() {
           )}
         </section>
 
-        <aside className="card h-fit px-5 py-5 lg:sticky lg:top-4">
-          <h2 className="font-serif text-lg font-semibold text-forest">Moderation history</h2>
-          <ol className="mt-3 max-h-[70vh] space-y-3 overflow-auto font-sans text-xs text-ink/70">
+        <aside className="card h-fit px-5 py-5 lg:sticky lg:top-24">
+          <h2 className="font-serif text-lg font-semibold text-forest">Recent activity</h2>
+          <p className="font-sans text-xs text-ink/50">Every approval, rejection, block and network-info view.</p>
+          <ol className="mt-3 max-h-[65vh] space-y-3 overflow-auto font-sans text-xs text-ink/70">
             {activity.length === 0 && <li>No activity yet.</li>}
             {activity.map((h) => (
               <li key={h.history_id} className="border-b border-dashed border-[#EADBBB] pb-2">
