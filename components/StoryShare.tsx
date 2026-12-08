@@ -229,7 +229,7 @@ export default function StoryShare({
                     setNameInput(e.target.value);
                     setNameError(null);
                   }}
-                  placeholder="e.g. Kitt Dumas"
+                  placeholder="e.g. Juan Dela Cruz"
                   maxLength={40}
                   autoFocus
                   className="field mt-4"
