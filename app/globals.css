@@ -193,6 +193,15 @@ body {
     #143528;
 }
 
+/* ── Write page banner: Kitt's cozy room illustration ── */
+.room-banner {
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(20, 16, 12, 0.55) 0%, rgba(20, 16, 12, 0.35) 55%, rgba(20, 16, 12, 0.2) 100%),
+    linear-gradient(180deg, rgba(20, 16, 12, 0.25) 0%, rgba(20, 16, 12, 0.55) 100%),
+    url("/art/bg/room.jpg") center 45% / cover no-repeat,
+    #3a2a1e;
+}
+
 /* ── Hand-drawn light strings + Felix ── */
 .twinkle-soft {
   animation: twinkleSoft 3s ease-in-out infinite;
