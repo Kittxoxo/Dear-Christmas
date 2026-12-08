@@ -1,4 +1,6 @@
 import { ImageResponse } from "next/og";
+import { isValidSlug, prettifySlug } from "@/lib/names";
+import { getTree } from "@/lib/public-data";
 
 export const dynamic = "force-dynamic";
 
@@ -8,11 +10,39 @@ const SNOW = [
 ] as const;
 
 /**
- * GET /api/story — the general 1080×1920 Instagram Story image for the project.
+ * GET /api/story            — the general 1080×1920 Instagram Story card for the project.
+ * GET /api/story?tree=slug  — a personal card: "Decorate Kitt's Christmas tree with letters".
  * The empty space at the bottom is where people put Instagram's Link sticker.
  */
 export async function GET(req: Request) {
-  const origin = new URL(req.url).origin;
+  const url = new URL(req.url);
+  const origin = url.origin;
+  const treeSlug = (url.searchParams.get("tree") ?? "").toLowerCase();
+
+  let personal: { first: string; count: number } | null = null;
+  if (treeSlug && isValidSlug(treeSlug)) {
+    let name = prettifySlug(treeSlug);
+    let count = 0;
+    try {
+      const lookup = await getTree(treeSlug);
+      if (lookup.kind === "tree") {
+        name = lookup.tree.name;
+        count = lookup.tree.ornaments.length;
+      }
+    } catch {
+      /* use the name from the link */
+    }
+    personal = { first: name.split(" ")[0], count };
+  }
+
+  const line1 = personal ? "Decorate" : "Decorate someone's";
+  const line2 = personal ? `${personal.first}'s Christmas tree` : "Christmas tree";
+  const line2Size = line2.length > 22 ? 74 : 96;
+  const sub = personal
+    ? personal.count > 0
+      ? `${personal.count} anonymous letter${personal.count === 1 ? " is" : "s are"} already hanging. Add yours!`
+      : "Be the first to hang a letter. It's anonymous."
+    : "Send anonymous Christmas letters to anyone in the School of Computing this Christmas.";
   return new ImageResponse(
     (
       <div
@@ -52,13 +82,13 @@ export async function GET(req: Request) {
         <div style={{ display: "flex", marginTop: 28, fontSize: 30, letterSpacing: 9, color: "#F7B267", fontWeight: 700 }}>PROJECT: UNSENT LETTERS</div>
 
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: 70, fontSize: 96, lineHeight: 1.05, fontWeight: 800 }}>
-          <div style={{ display: "flex" }}>Decorate someone&apos;s</div>
-          <div style={{ display: "flex" }}>Christmas tree</div>
+          <div style={{ display: "flex" }}>{line1}</div>
+          <div style={{ display: "flex", fontSize: line2Size }}>{line2}</div>
           <div style={{ display: "flex", color: "#F08A2C" }}>with letters</div>
         </div>
         <div style={{ display: "flex", width: 140, height: 8, borderRadius: 4, background: "#FFFFFF", marginTop: 40 }} />
         <div style={{ display: "flex", textAlign: "center", justifyContent: "center", marginTop: 36, fontSize: 40, lineHeight: 1.35, color: "#FBF6EC", opacity: 0.9, maxWidth: 860 }}>
-          Send anonymous Christmas letters to anyone in the School of Computing this Christmas.
+          {sub}
         </div>
 
         <div style={{ display: "flex", position: "relative", marginTop: 24, width: 700, height: 700, alignItems: "center", justifyContent: "center" }}>

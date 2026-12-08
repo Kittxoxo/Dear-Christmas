@@ -10,7 +10,7 @@ export default function ShareStoryCard() {
           <p className="eyebrow">Share on your IG story</p>
           <h2 className="mt-2 font-serif text-3xl font-semibold italic text-forest sm:text-4xl">Decorate someone&apos;s Christmas tree with letters</h2>
           <p className="mt-3 font-sans text-ink/70">
-            Post our story card on Instagram and add the link sticker. Every friend who taps it can send anonymous Christmas letters to anyone in the School of Computing.
+            Share your own tree so friends land right on it, or share the whole project so they can write to anyone in the School of Computing. Add the link sticker and you&apos;re done.
           </p>
           <div className="mt-5">
             <StoryShare label="Share on IG Story" />

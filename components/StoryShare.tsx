@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { displayName, normalizeName, slugify, validateRecipientName } from "@/lib/names";
 
 /**
  * NGL-style Instagram Story sharing of the project (links to the homepage):
@@ -9,16 +10,21 @@ import { useEffect, useRef, useState } from "react";
  *  3. they add Instagram's Link sticker and paste.
  * Websites can't add the link sticker themselves (Instagram doesn't allow it), so step 3 is manual.
  */
+type Mode = "choose" | "name" | "tree" | "project";
+
 export default function StoryShare({
   label,
   className = "btn-primary",
   open: controlledOpen,
   onClose,
+  tree,
 }: {
   label?: string;
   className?: string;
   open?: boolean;
   onClose?: () => void;
+  /** When shown on someone's tree page, that tree is offered first. */
+  tree?: { slug: string; name: string; count: number };
 }) {
   const [internalOpen, setInternalOpen] = useState(false);
   const open = controlledOpen ?? internalOpen;
@@ -30,15 +36,30 @@ export default function StoryShare({
   const [inInstagram, setInInstagram] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
 
+  const [mode, setMode] = useState<Mode>("choose");
+  const [mine, setMine] = useState<{ slug: string; name: string; count: number } | null>(tree ?? null);
+  const [nameInput, setNameInput] = useState("");
+  const [nameError, setNameError] = useState<string | null>(null);
+
   const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const link = `${origin}/`;
+  const sharingTree = mode === "tree" && mine;
+  const link = sharingTree ? `${origin}/tree/${mine.slug}` : `${origin}/`;
   const prettyLink = link.replace(/^https?:\/\//, "").replace(/\/$/, "");
-  const imgUrl = "/api/story";
-  const fileName = "project-unsent-letters-story.png";
+  const imgUrl = sharingTree ? `/api/story?tree=${mine.slug}&v=${mine.count}` : "/api/story";
+  const fileName = sharingTree ? `unsent-letters-${mine.slug}.png` : "project-unsent-letters-story.png";
+  const ready = mode === "tree" || mode === "project";
 
   const close = () => {
     setInternalOpen(false);
     onClose?.();
+  };
+
+  const pickName = (e: FormEvent) => {
+    e.preventDefault();
+    const v = validateRecipientName(nameInput);
+    if (!v.ok) return setNameError(v.error);
+    setMine({ slug: slugify(normalizeName(v.value)), name: displayName(v.value), count: 0 });
+    setMode("tree");
   };
 
   useEffect(() => {
@@ -48,9 +69,34 @@ export default function StoryShare({
   // Prepare the image as soon as the panel opens, so tapping "Share" opens the share sheet instantly
   // (phones block the share sheet if we wait for a download after the tap).
   useEffect(() => {
+    if (open) {
+      setMode("choose");
+      setMine(tree ?? null);
+      setNameInput("");
+      setNameError(null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  useEffect(() => {
     if (!open) return;
-    setShared(false);
     closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || !ready) return;
+    setShared(false);
+    setFile(null);
+    setImgReady(false);
     let cancelled = false;
     fetch(imgUrl)
       .then((r) => r.blob())
@@ -61,17 +107,10 @@ export default function StoryShare({
         setCanShareFiles(typeof navigator.canShare === "function" && navigator.canShare({ files: [f] }));
       })
       .catch(() => {});
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
-    window.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     return () => {
       cancelled = true;
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, imgUrl]);
+  }, [open, ready, imgUrl, fileName]);
 
   const copyLink = () => {
     const done = () => {
@@ -145,8 +184,78 @@ export default function StoryShare({
             >
               ×
             </button>
+            {mode === "choose" && (
+              <>
+                <p className="eyebrow">Share on your story</p>
+                <h2 className="mt-1 pr-8 font-serif text-2xl font-semibold italic text-forest">What do you want to share?</h2>
+                <div className="mt-5 grid gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setMode(tree ? "tree" : "name")}
+                    className="rounded-2xl border-2 border-forest/15 bg-white/70 p-4 text-left transition hover:border-forest/40 hover:bg-white"
+                  >
+                    <span className="block font-serif text-lg font-semibold text-forest">{tree ? `Share ${tree.name.split(" ")[0]}'s tree` : "Share my own tree"}</span>
+                    <span className="mt-0.5 block font-sans text-sm text-ink/65">
+                      Friends who tap your link land on {tree ? "this" : "your"} tree and can hang an anonymous letter on it.
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMode("project")}
+                    className="rounded-2xl border-2 border-forest/15 bg-white/70 p-4 text-left transition hover:border-forest/40 hover:bg-white"
+                  >
+                    <span className="block font-serif text-lg font-semibold text-forest">Share Project: Unsent Letters</span>
+                    <span className="mt-0.5 block font-sans text-sm text-ink/65">Invite friends to write letters to anyone in the School of Computing.</span>
+                  </button>
+                  {tree && (
+                    <button type="button" onClick={() => setMode("name")} className="font-sans text-sm font-semibold text-berry hover:underline">
+                      Share a different tree (like your own)
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+
+            {mode === "name" && (
+              <form onSubmit={pickName}>
+                <p className="eyebrow">Your tree</p>
+                <h2 className="mt-1 pr-8 font-serif text-2xl font-semibold italic text-forest">What&apos;s your name?</h2>
+                <p className="mt-2 font-sans text-sm text-ink/65">
+                  Use the name people know you by. Your tree gets its own link, even before the first letter arrives.
+                </p>
+                <input
+                  value={nameInput}
+                  onChange={(e) => {
+                    setNameInput(e.target.value);
+                    setNameError(null);
+                  }}
+                  placeholder="e.g. Kitt Dumas"
+                  maxLength={40}
+                  autoFocus
+                  className="field mt-4"
+                  aria-label="Your name"
+                />
+                {nameError && <p className="mt-2 font-sans text-sm text-berry">{nameError}</p>}
+                <div className="mt-4 flex items-center justify-between gap-3">
+                  <button type="button" onClick={() => setMode("choose")} className="font-sans text-sm font-semibold text-ink/60 hover:underline">
+                    ← Back
+                  </button>
+                  <button type="submit" className="btn-primary px-5 py-2.5">
+                    Make my story
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {ready && (
+              <>
             <p className="eyebrow">Share on your story</p>
-            <h2 className="mt-1 pr-8 font-serif text-2xl font-semibold italic text-forest">Spread the Christmas letters</h2>
+            <h2 className="mt-1 pr-8 font-serif text-2xl font-semibold italic text-forest">
+              {sharingTree ? `Share ${mine.name.split(" ")[0]}'s tree` : "Share Project: Unsent Letters"}
+            </h2>
+            <button type="button" onClick={() => setMode("choose")} className="mt-1 font-sans text-xs font-semibold text-berry hover:underline">
+              ← Change what to share
+            </button>
 
             <div className="mt-4 flex gap-4">
               <div className="relative aspect-[9/16] w-28 shrink-0 overflow-hidden rounded-2xl bg-forest shadow-card sm:w-32">
@@ -189,6 +298,8 @@ export default function StoryShare({
 
             <div className="mt-4 truncate rounded-xl bg-forest/5 px-3 py-2 text-center font-mono text-xs text-forest">{prettyLink}</div>
             {shared && <p className="fade-in mt-3 text-center font-sans text-sm font-semibold text-forest">Your link is copied. Paste it into Instagram&apos;s Link sticker.</p>}
+              </>
+            )}
           </div>
         </div>
       )}

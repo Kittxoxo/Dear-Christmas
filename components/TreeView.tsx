@@ -75,7 +75,7 @@ export default function TreeView({ name, slug, shareUrl, ornaments, exists }: Pr
       </div>
 
       <div className="relative z-10 mt-8 flex flex-wrap items-center justify-center gap-3">
-        <StoryShare label="Share on IG Story" />
+        <StoryShare label="Share on IG Story" tree={{ slug, name, count }} />
         {exists && count > 0 && <ShareTree url={shareUrl} name={name} />}
         <Link href={`/write?to=${encodeURIComponent(name)}`} className="btn bg-cream text-forest hover:-translate-y-0.5 hover:bg-white">
           {count > 0 ? `Add an ornament for ${name.split(" ")[0]}` : `Write the first letter`}
