@@ -113,21 +113,8 @@ export default function WriteForm({ initialTo = "" }: { initialTo?: string }) {
       <div className="mx-auto max-w-xl text-center">
         {phase === "sending" ? (
           <div className="relative mx-auto h-72 w-72" aria-live="polite" aria-label="Sending your letter">
-            <svg viewBox="0 0 200 200" className="env-fly h-full w-full">
-              <g className="env-letter">
-                <rect x="55" y="40" width="90" height="70" rx="4" fill="#FFFAF0" stroke="#D9C59C" />
-                {[55, 66, 77, 88].map((y) => (
-                  <line key={y} x1="66" x2="134" y1={y} y2={y} stroke="#2F6B4F" strokeOpacity=".25" />
-                ))}
-              </g>
-              <rect x="40" y="90" width="120" height="80" rx="6" fill="#B3282D" />
-              <path d="M40 96 L100 140 L160 96 L160 170 L40 170 Z" fill="#C83A3F" />
-              <path className="env-flap" d="M40 90 L100 135 L160 90 Z" fill="#8C1C21" />
-              <g className="env-heart">
-                <circle cx="100" cy="132" r="11" fill="#C9A45C" />
-                <path d="M100 138 c-8 -6 -8 -12 -3 -12 c2 0 3 2 3 3 c0 -1 1 -3 3 -3 c5 0 5 6 -3 12z" fill="#8C1C21" />
-              </g>
-            </svg>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/art/snoopy/mailing.png" alt="" width={420} height={301} className="mailing-bob mx-auto mt-10 w-64" />
             <p className="font-hand text-3xl text-forest">Sending with love…</p>
           </div>
         ) : (

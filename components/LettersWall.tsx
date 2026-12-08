@@ -58,6 +58,8 @@ export default function LettersWall({ initial, initialHasMore }: { initial: Wall
   if (letters.length === 0) {
     return (
       <div className="card mx-auto max-w-xl px-6 py-12 text-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/art/snoopy/snowman.png" alt="" width={302} height={420} className="mx-auto mb-4 h-32 w-auto" />
         <p className="font-serif text-2xl italic text-forest">No letters have been hung yet.</p>
         <p className="mt-2 font-sans text-ink/60">Letters appear here once the council approves them.</p>
         <Link href="/write" className="btn-primary mt-6">

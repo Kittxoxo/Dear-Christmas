@@ -13,6 +13,8 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
   return (
     <div className="mx-auto max-w-6xl px-5 pt-10 sm:px-8">
       <div className="mx-auto max-w-2xl text-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/art/snoopy/letter.png" alt="" width={335} height={420} className="mx-auto mb-3 h-28 w-auto" />
         <p className="eyebrow">Write a letter</p>
         <h1 className="mt-3 font-serif text-5xl font-semibold italic text-forest sm:text-6xl">Say the little things</h1>
         <p className="mt-4 font-sans text-lg text-ink/70">

@@ -49,7 +49,7 @@ export default async function Home() {
     <>
       {/* ── Hero ───────────────────────────────────────────── */}
       <section className="relative z-20">
-        <div className="night absolute inset-x-3 top-2 bottom-0 rounded-[40px] sm:inset-x-6" aria-hidden="true" />
+        <div className="hero-lights absolute inset-x-3 top-2 bottom-0 rounded-[40px] sm:inset-x-6" aria-hidden="true" />
         <div className="absolute inset-x-3 top-2 bottom-0 overflow-hidden rounded-[40px] sm:inset-x-6">
           <Snowfall />
         </div>
@@ -59,13 +59,16 @@ export default async function Home() {
             <p className="eyebrow !text-gold-light">
               🦊 {COUNCIL_SHORT} · {UNIVERSITY}
             </p>
-            <h1 className="mt-4 font-serif font-semibold italic leading-[0.95] tracking-tight">
-              <span className="block font-sans text-lg font-bold not-italic uppercase tracking-[0.3em] text-gold-light sm:text-xl">Project:</span>
-              <span className="mt-2 block text-6xl sm:text-7xl lg:text-8xl">
-                Unsent
-                <br />
-                Letters
-              </span>
+            <h1 className="mt-4">
+              <span className="sr-only">Project: Unsent Letters</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/art/bg/wordmark.png"
+                alt=""
+                width={1079}
+                height={375}
+                className="mx-auto w-full max-w-[520px] -rotate-2 drop-shadow-[0_12px_24px_rgba(0,0,0,.45)] lg:mx-0"
+              />
             </h1>
             <p className="mt-5 font-hand text-3xl text-gold-light sm:text-4xl">Hang a little gratitude on someone&apos;s tree.</p>
             <p className="mx-auto mt-5 max-w-lg font-sans text-[17px] leading-relaxed text-cream/85 lg:mx-0">

@@ -34,6 +34,8 @@ export default async function FindPage({ searchParams }: { searchParams: Promise
   return (
     <div className="mx-auto max-w-5xl px-5 pt-10 sm:px-8">
       <div className="mx-auto max-w-2xl text-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/art/snoopy/gift.png" alt="" width={420} height={393} className="mx-auto mb-3 h-28 w-auto" />
         <p className="eyebrow">Find your Christmas tree</p>
         <h1 className="mt-3 font-serif text-5xl font-semibold italic text-forest sm:text-6xl">Every name holds a little magic</h1>
         <p className="mt-4 font-sans text-lg text-ink/70">Search a name from the School of Computing to see the tree that kindness has been decorating.</p>

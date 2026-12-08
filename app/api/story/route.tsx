@@ -1,5 +1,4 @@
 import { ImageResponse } from "next/og";
-import { storyTreeSvgDataUri } from "@/lib/tree-svg";
 
 export const dynamic = "force-dynamic";
 
@@ -54,14 +53,27 @@ export async function GET(req: Request) {
           Send anonymous Christmas letters to anyone in the School of Computing this Christmas.
         </div>
 
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={storyTreeSvgDataUri()} width={520} height={676} alt="" style={{ marginTop: 40 }} />
+        <div style={{ display: "flex", position: "relative", marginTop: 24, width: 700, height: 700, alignItems: "center", justifyContent: "center" }}>
+          <div
+            style={{
+              position: "absolute",
+              left: 0,
+              top: 0,
+              width: 700,
+              height: 700,
+              borderRadius: 350,
+              background: "radial-gradient(circle, rgba(255,231,176,.45) 0%, rgba(255,231,176,.12) 45%, rgba(255,231,176,0) 70%)",
+            }}
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`${origin}/art/bg/snoopy-tree.png`} width={510} height={600} alt="" />
+        </div>
 
         {/* empty spot for Instagram's Link sticker (no text on purpose) */}
         <div
           style={{
             display: "flex",
-            marginTop: 34,
+            marginTop: 10,
             width: 620,
             height: 130,
             borderRadius: 70,

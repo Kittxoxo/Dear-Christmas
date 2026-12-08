@@ -1,7 +1,7 @@
 import type { Category } from "./constants";
 
 // Hand-drawn ornaments by Kitt Dumas (files in /public/art/ornaments).
-export const ORNAMENT_TYPES = ["red", "purple", "zigzag", "star", "bell", "candycane", "snowflake"] as const;
+export const ORNAMENT_TYPES = ["red", "purple", "zigzag", "star", "bell", "candycane", "snowflake", "cat", "catgift"] as const;
 export type OrnamentType = (typeof ORNAMENT_TYPES)[number];
 
 export const ORNAMENT_COLORS = {
@@ -58,6 +58,8 @@ export const ORNAMENT_ART: Record<OrnamentType, { w: number; h: number; loop: bo
   bell: { w: 170, h: 220, loop: true },
   candycane: { w: 110, h: 220, loop: true },
   snowflake: { w: 215, h: 220, loop: false },
+  cat: { w: 210, h: 220, loop: false },
+  catgift: { w: 205, h: 220, loop: false },
 };
 
 // Letters sent before the hand-drawn set keep a matching ornament.

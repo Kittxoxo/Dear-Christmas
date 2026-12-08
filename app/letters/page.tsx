@@ -19,6 +19,8 @@ export default async function LettersPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-5 pt-10 sm:px-8">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/art/bg/header-banner.jpg" alt="Project: Unsent Letters" width={1600} height={400} className="mb-10 w-full rounded-[28px] shadow-card" />
       <div className="mx-auto max-w-2xl text-center">
         <p className="eyebrow">See all letters</p>
         <h1 className="mt-3 font-serif text-5xl font-semibold italic text-forest sm:text-6xl">Every ornament so far</h1>
