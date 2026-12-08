@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import ChristmasTree from "@/components/ChristmasTree";
 import SearchBox from "@/components/SearchBox";
+import { ORNAMENT_TYPES, seeded } from "@/lib/ornaments";
 import { getRecentTrees } from "@/lib/public-data";
 
 export const metadata: Metadata = {
@@ -9,21 +11,17 @@ export const metadata: Metadata = {
 };
 export const dynamic = "force-dynamic";
 
-function MiniTree({ count }: { count: number }) {
-  const dots = Math.min(count, 7);
-  const spots = [
-    [20, 22], [14, 30], [26, 30], [20, 36], [10, 40], [30, 40], [20, 15],
-  ];
-  return (
-    <svg viewBox="0 0 40 50" className="h-14 w-12" aria-hidden="true">
-      <polygon points="20,4 6,24 12,24 2,42 38,42 28,24 34,24" fill="#2F6B4F" />
-      <rect x="17" y="42" width="6" height="6" fill="#6B4226" />
-      <polygon points="20,0 21.5,4 25,4 22,6.5 23,10 20,8 17,10 18,6.5 15,4 18.5,4" fill="#C9A45C" />
-      {spots.slice(0, dots).map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={2.2} fill={["#B3282D", "#C9A45C", "#F3EBDD"][i % 3]} />
-      ))}
-    </svg>
-  );
+/** Decorative mini tree with one of Kitt's ornaments per letter (positions/ornaments are just for show). */
+function previewOrnaments(slug: string, count: number) {
+  let h = 0;
+  for (const ch of slug) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const rand = seeded(h);
+  return Array.from({ length: Math.min(count, 40) }, (_, i) => ({
+    id: `${slug}-${i}-preview`,
+    type: ORNAMENT_TYPES[Math.floor(rand() * ORNAMENT_TYPES.length)],
+    color: "gold" as const,
+    seed: Math.floor(rand() * 1e6),
+  }));
 }
 
 export default async function FindPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
@@ -46,7 +44,8 @@ export default async function FindPage({ searchParams }: { searchParams: Promise
       </div>
 
       <section className="mt-16">
-        <h2 className="text-center font-serif text-2xl font-semibold italic text-forest">Recently decorated trees</h2>
+        <h2 className="text-center font-serif text-3xl font-semibold italic text-forest">Recently decorated trees</h2>
+        <p className="mt-2 text-center font-sans text-ink/60">Trees that just got a new ornament.</p>
         {recent.length === 0 ? (
           <p className="mt-6 text-center font-sans text-ink/60">
             No trees have been decorated yet.{" "}
@@ -55,20 +54,29 @@ export default async function FindPage({ searchParams }: { searchParams: Promise
             </Link>
           </p>
         ) : (
-          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {recent.map((t) => (
-              <li key={t.slug}>
-                <Link href={`/tree/${t.slug}`} className="card flex items-center gap-3 px-4 py-3 transition hover:-translate-y-0.5 hover:shadow-glow">
-                  <MiniTree count={Number(t.letter_count)} />
-                  <span className="min-w-0">
-                    <span className="block truncate font-serif text-lg font-semibold text-forest">{t.recipient_name}</span>
-                    <span className="font-sans text-xs text-ink/60">
-                      {t.letter_count} ornament{Number(t.letter_count) === 1 ? "" : "s"}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
+          <ul className="mt-8 flex flex-wrap justify-center gap-5">
+            {recent.map((t) => {
+              const n = Number(t.letter_count);
+              return (
+                <li key={t.slug} className="w-[calc(50%-10px)] sm:w-56">
+                  <Link
+                    href={`/tree/${t.slug}`}
+                    className="group block overflow-hidden rounded-[26px] border border-[#E8DCC3] bg-[#FFFCF5] shadow-card transition hover:-translate-y-1 hover:shadow-glow"
+                  >
+                    <div className="night px-3 pt-4">
+                      <ChristmasTree ornaments={previewOrnaments(t.slug, n)} decorative className="mx-auto h-auto w-full max-w-[180px]" label={`${t.recipient_name}'s Christmas tree`} />
+                    </div>
+                    <div className="px-4 pb-4 pt-3 text-center">
+                      <p className="truncate font-serif text-xl font-semibold text-forest">{t.recipient_name}</p>
+                      <p className="mt-0.5 font-sans text-sm text-ink/60">
+                        {n} ornament{n === 1 ? "" : "s"}
+                      </p>
+                      <p className="mt-2 font-sans text-sm font-semibold text-berry opacity-80 transition group-hover:opacity-100">Visit tree →</p>
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
