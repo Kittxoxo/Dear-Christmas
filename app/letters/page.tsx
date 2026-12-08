@@ -25,7 +25,7 @@ export default async function LettersPage() {
         <p className="eyebrow">See all letters</p>
         <h1 className="mt-3 font-serif text-5xl font-semibold italic text-forest sm:text-6xl">Every ornament so far</h1>
         <p className="mt-4 font-sans text-lg text-ink/70">
-          The newest letters come first. Every sender stays anonymous.
+          The newest letters come first. Senders can stay anonymous or sign their name.
         </p>
       </div>
       <div className="mt-10">
