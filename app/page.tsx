@@ -23,22 +23,22 @@ const STEPS = [
   {
     title: "Write a letter",
     body: "Choose someone from the School of Computing and tell them what they meant to you this year. No name needed.",
-    emoji: "💌",
+    img: "/art/snoopy/letter.png",
   },
   {
     title: "The council takes a look",
     body: "CSC-SOC elves read every letter first, so every tree stays kind, safe and free of personal info.",
-    emoji: "🧝",
+    img: "/art/snoopy/mailing.png",
   },
   {
     title: "An ornament appears",
     body: "Once approved, your letter becomes a one-of-a-kind ornament hanging on their very own Christmas tree.",
-    emoji: "🎄",
+    img: "/art/bg/snoopy-tree.png",
   },
   {
     title: "They find their tree",
     body: "They search their name, open each ornament and read every letter. Then they can share their tree.",
-    emoji: "🦊",
+    img: "/art/snoopy/gift.png",
   },
 ] as const;
 
@@ -119,9 +119,8 @@ export default async function Home() {
           {STEPS.map((s, i) => (
             <li key={s.title} className="card relative px-6 pb-7 pt-10 text-center">
               <span className="absolute left-5 top-4 font-serif text-5xl font-semibold italic text-gold/40">{i + 1}</span>
-              <div className="text-5xl leading-none" role="img" aria-hidden="true">
-                {s.emoji}
-              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={s.img} alt="" aria-hidden="true" className="mx-auto h-24 w-auto object-contain" loading="lazy" />
               <h3 className="mt-3 font-serif text-xl font-semibold text-forest">{s.title}</h3>
               <p className="mt-2 font-sans text-[15px] leading-relaxed text-ink/70">{s.body}</p>
             </li>
