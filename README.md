@@ -95,7 +95,7 @@ Run **`supabase/migration-002-sender-safety.sql`** once in the Supabase SQL Edit
 ## Security notes
 - Row Level Security is enabled on all tables, with no public policies, and all privileges are revoked from Supabase's `anon` and `authenticated` roles. The browser never talks to the database.
 - Admin sessions are HMAC-signed, `httpOnly`, `SameSite=Strict` cookies (12h). Admin write endpoints also verify the request `Origin` (CSRF protection). Login attempts are rate-limited (10 per 15 min).
-- Letter submissions are limited to 5 per 10 minutes and 30 per day per network. Inputs are validated in the browser **and** again on the server and in the database (`CHECK` constraints).
+- Letter submissions are limited per device (5 per 10 minutes, 30 per day), with a much higher per-network cap (150 per 10 minutes, 2,000 per day) so students on the same campus Wi-Fi never block each other. Inputs are validated in the browser **and** again on the server and in the database (`CHECK` constraints).
 
 ## Project structure
 ```

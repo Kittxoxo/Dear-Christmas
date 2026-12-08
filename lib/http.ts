@@ -48,9 +48,14 @@ export function hashKey(value: string): string {
 }
 
 export async function rateLimit(req: Request, bucket: string, windowSeconds: number, max: number): Promise<boolean> {
+  return rateLimitKey(bucket, clientIp(req), windowSeconds, max);
+}
+
+/** Same as rateLimit, but counts against any key (e.g. a device tag) instead of the network address. */
+export async function rateLimitKey(bucket: string, key: string, windowSeconds: number, max: number): Promise<boolean> {
   const { data, error: err } = await db().rpc("check_rate_limit", {
     p_bucket: bucket,
-    p_key: hashKey(`${bucket}:${clientIp(req)}`),
+    p_key: hashKey(`${bucket}:${key}`),
     p_window_seconds: windowSeconds,
     p_max: max,
   });

@@ -1,6 +1,6 @@
 import { CATEGORIES, LETTER_MAX, LETTER_MIN, type Category } from "@/lib/constants";
 import { db } from "@/lib/db";
-import { error, json, rateLimit, readJson, UUID_RE, safe } from "@/lib/http";
+import { error, json, rateLimit, rateLimitKey, readJson, UUID_RE, safe } from "@/lib/http";
 import { flagKinds } from "@/lib/moderation";
 import { displayName, normalizeName, slugify, validateRecipientName } from "@/lib/names";
 import { assignOrnament } from "@/lib/ornaments";
@@ -53,11 +53,17 @@ export const POST = safe(async function postHandler(req: Request) {
   if (typeof body.startedAt === "number" && Date.now() - body.startedAt < 3000)
     return error("That was quick! Take a breath and try sending again.", 429);
 
-  // Rate limiting: 5 letters per 10 minutes, 30 per day, per device/network.
-  const burst = await rateLimit(req, "letter-10m", 600, 5);
-  const daily = burst && (await rateLimit(req, "letter-day", 86_400, 30));
-  if (!burst || !daily)
+  // Rate limiting is per DEVICE, so students sharing campus Wi-Fi don't block each other:
+  //   each device: 5 letters per 10 minutes, 30 per day
+  //   each network (whole campus, a mobile carrier): 150 per 10 minutes, 2000 per day, only to stop floods
+  // Devices without a saved ID (private browsing) are counted by network + browser instead.
+  const deviceKey = deviceTag(body.deviceId) ?? `nodevice:${senderTag(req)}`;
+  const perDevice =
+    (await rateLimitKey("letter-device-10m", deviceKey, 600, 5)) && (await rateLimitKey("letter-device-day", deviceKey, 86_400, 30));
+  if (!perDevice)
     return error("You've sent a lot of kindness already! Please wait a little before sending another letter.", 429);
+  const perNetwork = (await rateLimit(req, "letter-net-10m", 600, 150)) && (await rateLimit(req, "letter-net-day", 86_400, 2000));
+  if (!perNetwork) return error("Lots of letters are being sent from your network right now. Please try again in a few minutes.", 429);
 
   const normalized = normalizeName(name.value);
   const ornament = assignOrnament(category);
