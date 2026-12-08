@@ -30,7 +30,7 @@ export default async function FindPage({ searchParams }: { searchParams: Promise
   const recent = await getRecentTrees(18);
 
   return (
-    <div className="mx-auto max-w-5xl px-5 pt-10 sm:px-8">
+    <div className="mx-auto max-w-6xl px-5 pt-10 sm:px-8">
       <div className="mx-auto max-w-2xl text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/art/snoopy/gift.png" alt="" width={420} height={393} className="mx-auto mb-3 h-28 w-auto" />
@@ -54,20 +54,20 @@ export default async function FindPage({ searchParams }: { searchParams: Promise
             </Link>
           </p>
         ) : (
-          <ul className="mt-8 flex flex-wrap justify-center gap-5">
+          <ul className="mt-10 flex flex-wrap justify-center gap-6">
             {recent.map((t) => {
               const n = Number(t.letter_count);
               return (
-                <li key={t.slug} className="w-[calc(50%-10px)] sm:w-56">
+                <li key={t.slug} className="w-full max-w-sm sm:w-80">
                   <Link
                     href={`/tree/${t.slug}`}
                     className="group block overflow-hidden rounded-[26px] border border-[#E8DCC3] bg-[#FFFCF5] shadow-card transition hover:-translate-y-1 hover:shadow-glow"
                   >
-                    <div className="night px-3 pt-4">
-                      <ChristmasTree ornaments={previewOrnaments(t.slug, n)} decorative className="mx-auto h-auto w-full max-w-[180px]" label={`${t.recipient_name}'s Christmas tree`} />
+                    <div className="hero-lights px-4 pt-6">
+                      <ChristmasTree ornaments={previewOrnaments(t.slug, n)} decorative className="mx-auto h-auto w-full max-w-[280px] drop-shadow-[0_14px_24px_rgba(0,0,0,.35)]" label={`${t.recipient_name}'s Christmas tree`} />
                     </div>
-                    <div className="px-4 pb-4 pt-3 text-center">
-                      <p className="truncate font-serif text-xl font-semibold text-forest">{t.recipient_name}</p>
+                    <div className="px-5 pb-5 pt-4 text-center">
+                      <p className="truncate font-serif text-2xl font-semibold text-forest">{t.recipient_name}</p>
                       <p className="mt-0.5 font-sans text-sm text-ink/60">
                         {n} ornament{n === 1 ? "" : "s"}
                       </p>
