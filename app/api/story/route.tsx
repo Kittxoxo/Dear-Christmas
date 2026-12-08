@@ -91,30 +91,30 @@ export async function GET(req: Request) {
           {sub}
         </div>
 
-        <div style={{ display: "flex", position: "relative", marginTop: 24, width: 700, height: 700, alignItems: "center", justifyContent: "center" }}>
+        <div style={{ display: "flex", position: "relative", marginTop: 10, width: 620, height: 620, alignItems: "center", justifyContent: "center" }}>
           <div
             style={{
               position: "absolute",
               left: 0,
               top: 0,
-              width: 700,
-              height: 700,
-              borderRadius: 350,
+              width: 620,
+              height: 620,
+              borderRadius: 310,
               background: "radial-gradient(circle, rgba(255,231,176,.45) 0%, rgba(255,231,176,.12) 45%, rgba(255,231,176,0) 70%)",
             }}
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${origin}/art/bg/snoopy-tree.png`} width={510} height={600} alt="" />
+          <img src={`${origin}/art/bg/snoopy-tree.png`} width={450} height={530} alt="" />
         </div>
 
         {/* empty spot for Instagram's Link sticker (no text on purpose) */}
         <div
           style={{
             display: "flex",
-            marginTop: 10,
-            width: 620,
-            height: 130,
-            borderRadius: 70,
+            marginTop: 30,
+            width: 940,
+            height: 190,
+            borderRadius: 95,
             border: "5px dashed rgba(247,178,103,.85)",
             background: "rgba(255,255,255,.06)",
           }}
