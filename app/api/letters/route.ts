@@ -4,7 +4,7 @@ import { error, json, rateLimit, readJson, UUID_RE, safe } from "@/lib/http";
 import { flagKinds } from "@/lib/moderation";
 import { displayName, normalizeName, slugify, validateRecipientName } from "@/lib/names";
 import { assignOrnament } from "@/lib/ornaments";
-import { isBlocked, recordSender, senderTag } from "@/lib/sender";
+import { deviceTag, isBlocked, recordSender, senderTag } from "@/lib/sender";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +13,7 @@ interface Body {
   category?: unknown;
   content?: unknown;
   clientToken?: unknown;
+  deviceId?: unknown;
   startedAt?: unknown;
   website?: unknown; // honeypot: real people never see or fill this field
 }
@@ -92,8 +93,9 @@ export const POST = safe(async function postHandler(req: Request) {
   // Safety record for the council (anonymous tag + encrypted network info, kept 45 days).
   if (!row.duplicate) {
     const tag = senderTag(req);
-    await recordSender(req, row.letter_id, tag);
-    if (await isBlocked(tag)) {
+    const device = deviceTag(body.deviceId);
+    await recordSender(req, row.letter_id, tag, device);
+    if (await isBlocked(tag, device)) {
       // Blocked sender: the letter is kept for the council but never published.
       await db()
         .from("letters")

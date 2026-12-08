@@ -22,7 +22,7 @@ export const POST = safe(async function postHandler(req: Request, { params }: { 
 
   const { data: rec, error: err } = await db()
     .from("sender_records")
-    .select("sender_tag, ip_encrypted, ua_encrypted, created_at")
+    .select("*")
     .eq("letter_id", id)
     .maybeSingle();
   if (err) return error(err.message, 500);
@@ -45,6 +45,7 @@ export const POST = safe(async function postHandler(req: Request, { params }: { 
     tag: rec.sender_tag,
     ip: decrypt(rec.ip_encrypted) ?? "unavailable",
     device: describeDevice(ua),
+    location: decrypt((rec as { location_encrypted?: string | null }).location_encrypted ?? null) ?? "Not recorded",
     userAgent: ua ?? "unavailable",
     recordedAt: rec.created_at,
   });

@@ -476,3 +476,8 @@ returns void language sql security definer set search_path = public as $$
 $$;
 revoke all on function public.purge_old_sender_records() from public, anon, authenticated;
 grant execute on function public.purge_old_sender_records() to service_role;
+
+-- Device ID tag + rough location (same as migration-003-device-and-location.sql)
+alter table public.sender_records add column if not exists device_tag text;
+alter table public.sender_records add column if not exists location_encrypted text;
+create index if not exists sender_records_device on public.sender_records (device_tag);

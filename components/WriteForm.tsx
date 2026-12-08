@@ -16,6 +16,21 @@ interface Success {
   ornament: { type: OrnamentType; color: OrnamentColor; seed: number };
 }
 
+/** Random ID kept in this browser so the council can link letters from the same device (see privacy note). */
+function deviceId(): string | null {
+  try {
+    const key = "pul-device";
+    let id = window.localStorage.getItem(key);
+    if (!id) {
+      id = newToken();
+      window.localStorage.setItem(key, id);
+    }
+    return id;
+  } catch {
+    return null; // private mode / storage blocked
+  }
+}
+
 function newToken() {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
   // RFC4122 v4 fallback
@@ -80,6 +95,7 @@ export default function WriteForm({ initialTo = "" }: { initialTo?: string }) {
           category: null,
           content,
           clientToken: token.current,
+          deviceId: deviceId(),
           startedAt: startedAt.current,
           website,
         }),
@@ -236,7 +252,7 @@ export default function WriteForm({ initialTo = "" }: { initialTo?: string }) {
           <p className="font-sans text-sm text-ink/70">
             <span>
               Your letter is <strong>anonymous</strong>: we never ask for your name, and no one sees who wrote it. For safety, the council keeps an encrypted
-              record of your network for 45 days, opened only for threats or serious harm.
+              record of your network, rough location and device for 45 days, opened only for threats or serious harm.
             </span>
           </p>
           <button type="submit" disabled={submitting || (touched && !canSend)} className="btn-primary w-full shrink-0 sm:w-auto">

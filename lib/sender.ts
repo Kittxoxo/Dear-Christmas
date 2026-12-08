@@ -52,25 +52,55 @@ export function senderTag(req: Request): string {
     .toUpperCase();
 }
 
-export async function isBlocked(tag: string): Promise<boolean> {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** One-way tag of the random device ID kept in the sender's browser. */
+export function deviceTag(deviceId: unknown): string | null {
+  if (typeof deviceId !== "string" || !UUID.test(deviceId)) return null;
+  return crypto.createHmac("sha256", `device-tag:${secretBase()}`).update(deviceId.toLowerCase()).digest("hex").slice(0, 6).toUpperCase();
+}
+
+/** Rough location from Vercel's network headers, e.g. "Angeles City, Pampanga, PH". */
+export function roughLocation(req: Request): string | null {
+  const dec = (v: string | null) => {
+    if (!v) return "";
+    try {
+      return decodeURIComponent(v);
+    } catch {
+      return v;
+    }
+  };
+  const parts = [dec(req.headers.get("x-vercel-ip-city")), dec(req.headers.get("x-vercel-ip-country-region")), dec(req.headers.get("x-vercel-ip-country"))].filter(Boolean);
+  return parts.length ? parts.join(", ") : null;
+}
+
+/** Blocked if either the network+device tag or the browser device tag is on the block list. */
+export async function isBlocked(tag: string, device: string | null = null): Promise<boolean> {
   try {
-    const { data } = await db().from("blocked_senders").select("sender_tag").eq("sender_tag", tag).maybeSingle();
-    return !!data;
+    const tags = device ? [tag, device] : [tag];
+    const { data } = await db().from("blocked_senders").select("sender_tag").in("sender_tag", tags).limit(1);
+    return !!data && data.length > 0;
   } catch {
     return false;
   }
 }
 
 /** Saves the tag + encrypted network record for a new letter. Never blocks a submission if it fails. */
-export async function recordSender(req: Request, letterId: string, tag: string): Promise<void> {
+export async function recordSender(req: Request, letterId: string, tag: string, device: string | null = null): Promise<void> {
   try {
     const supabase = db();
-    await supabase.from("sender_records").upsert({
+    const location = roughLocation(req);
+    const base = {
       letter_id: letterId,
       sender_tag: tag,
       ip_encrypted: encrypt(clientIp(req)),
       ua_encrypted: encrypt((req.headers.get("user-agent") ?? "unknown").slice(0, 300)),
-    });
+    };
+    const { error } = await supabase
+      .from("sender_records")
+      .upsert({ ...base, device_tag: device, location_encrypted: location ? encrypt(location) : null });
+    // Migration 003 not run yet: save what we can.
+    if (error && /device_tag|location_encrypted/.test(error.message)) await supabase.from("sender_records").upsert(base);
     await supabase.rpc("purge_old_sender_records");
   } catch (e) {
     console.error("sender record failed", (e as Error).message);

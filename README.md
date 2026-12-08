@@ -80,6 +80,8 @@ Run **`supabase/migration-002-sender-safety.sql`** once in the Supabase SQL Edit
 
 - Every letter gets an anonymous **Sender #XXXXXX** tag in the dashboard: a one-way code of the sender's network + device. Click it to see all letters from that sender, or **Block sender** to auto-reject their future letters.
 - The IP address and device info are stored **encrypted** (AES-256-GCM; the key lives in the website's settings, not the database). **Network info** opens it for one letter only after an admin writes a reason, and every view is saved in the moderation history.
+- **Device #XXXXXX** tag: a random ID saved in the sender's browser, so letters from the same phone are linked even when they switch networks (`supabase/migration-003-device-and-location.sql`). Blocking a sender blocks their device too.
+- **Rough location** (city/region from Vercel's network headers) is stored encrypted and shown in **Network info**.
 - Everything is deleted automatically after **45 days** (and immediately when a letter is deleted).
 - Optional: set `SENDER_ENCRYPTION_KEY` in Vercel to a long random string. If you change it later, older records can no longer be opened.
 - The Write page tells students exactly what is kept. Keep that text accurate if you change any of this.

@@ -22,7 +22,7 @@ interface AdminLetter {
   reviewed_at: string | null;
   approved_at: string | null;
   recipients: { recipient_id: string; recipient_name: string; slug: string };
-  sender: { tag: string; count: number; blocked: boolean } | null;
+  sender: { tag: string; count: number; blocked: boolean; device: { tag: string; count: number } | null } | null;
 }
 
 interface Stats {
@@ -108,8 +108,8 @@ function Highlighted({ text }: { text: string }) {
   );
 }
 
-function LetterRow({ letter, onDone, onFilterSender }: { letter: AdminLetter; onDone: (msg: string) => void; onFilterSender: (tag: string) => void }) {
-  const [reveal, setReveal] = useState<{ ip: string; device: string; userAgent: string; recordedAt: string } | null>(null);
+function LetterRow({ letter, onDone, onFilterSender, onFilterDevice }: { letter: AdminLetter; onDone: (msg: string) => void; onFilterSender: (tag: string) => void; onFilterDevice: (tag: string) => void }) {
+  const [reveal, setReveal] = useState<{ ip: string; device: string; location: string; userAgent: string; recordedAt: string } | null>(null);
 
   const revealSender = async () => {
     const reason = window.prompt(
@@ -117,7 +117,7 @@ function LetterRow({ letter, onDone, onFilterSender }: { letter: AdminLetter; on
     );
     if (!reason) return;
     try {
-      const data = await api<{ ip: string; device: string; userAgent: string; recordedAt: string }>(`/api/admin/letters/${letter.letter_id}/reveal`, {
+      const data = await api<{ ip: string; device: string; location: string; userAgent: string; recordedAt: string }>(`/api/admin/letters/${letter.letter_id}/reveal`, {
         method: "POST",
         body: JSON.stringify({ reason }),
       });
@@ -133,17 +133,17 @@ function LetterRow({ letter, onDone, onFilterSender }: { letter: AdminLetter; on
     if (letter.sender.blocked) {
       if (!window.confirm(`Unblock sender #${tag}? Their new letters will go to Pending again.`)) return;
       try {
-        await api("/api/admin/senders", { method: "DELETE", body: JSON.stringify({ tag }) });
+        await api("/api/admin/senders", { method: "DELETE", body: JSON.stringify({ tag, device: letter.sender.device?.tag }) });
         onDone(`Unblocked sender #${tag}`);
       } catch (e) {
         setErr((e as Error).message);
       }
       return;
     }
-    const reason = window.prompt(`Block sender #${tag}? Their future letters will be rejected automatically.\n\nReason (saved in the history):`);
+    const reason = window.prompt(`Block sender #${tag}${letter.sender.device ? ` and device #${letter.sender.device.tag}` : ""}? Their future letters will be rejected automatically.\n\nReason (saved in the history):`);
     if (reason === null) return;
     try {
-      await api("/api/admin/senders", { method: "POST", body: JSON.stringify({ tag, reason }) });
+      await api("/api/admin/senders", { method: "POST", body: JSON.stringify({ tag, device: letter.sender.device?.tag, reason }) });
       onDone(`Blocked sender #${tag}`);
     } catch (e) {
       setErr((e as Error).message);
@@ -221,6 +221,17 @@ function LetterRow({ letter, onDone, onFilterSender }: { letter: AdminLetter; on
                 {letter.sender.blocked ? " · blocked" : ""}
               </button>
             )}
+            {letter.sender?.device && (
+              <button
+                type="button"
+                onClick={() => onFilterDevice(letter.sender!.device!.tag)}
+                title="Show every letter from this device (same phone or browser, any network)"
+                className="rounded-full bg-gold/20 px-2.5 py-0.5 font-mono text-xs font-bold text-gold-deep hover:bg-gold/30"
+              >
+                Device #{letter.sender.device.tag}
+                {letter.sender.device.count > 1 ? ` · ${letter.sender.device.count} letters` : ""}
+              </button>
+            )}
             {letter.flags.map((f) => (
               <span key={f} className="rounded-full bg-berry px-2.5 py-0.5 text-xs font-bold text-cream">
                 ⚠ {FLAG_LABELS[f] ?? f}
@@ -294,6 +305,9 @@ function LetterRow({ letter, onDone, onFilterSender }: { letter: AdminLetter; on
               <p>
                 <strong>Device:</strong> {reveal.device}
               </p>
+              <p>
+                <strong>Rough location:</strong> {reveal.location}
+              </p>
               <p className="text-xs text-ink/55">Recorded {fmt(reveal.recordedAt)}. School Wi-Fi and mobile data are shared by many people, so an IP alone rarely identifies one person.</p>
               <button type="button" onClick={() => setReveal(null)} className="mt-2 text-xs font-semibold text-berry hover:underline">
                 Hide
@@ -324,6 +338,7 @@ export default function Dashboard() {
   const [query, setQuery] = useState("");
   const [flagged, setFlagged] = useState(false);
   const [sender, setSender] = useState("");
+  const [device, setDevice] = useState("");
   const [needsMigration, setNeedsMigration] = useState(false);
   const [page, setPage] = useState(0);
   const [letters, setLetters] = useState<AdminLetter[]>([]);
@@ -343,6 +358,7 @@ export default function Dashboard() {
       if (query) params.set("q", query);
       if (flagged) params.set("flagged", "1");
       if (sender) params.set("sender", sender);
+      if (device) params.set("device", device);
       const [list, st, hist] = await Promise.all([
         api<{ letters: AdminLetter[]; total: number; needsMigration?: boolean }>(`/api/admin/letters?${params}`),
         api<Stats>("/api/admin/stats"),
@@ -358,7 +374,7 @@ export default function Dashboard() {
     } finally {
       setLoading(false);
     }
-  }, [status, query, flagged, page, sender]);
+  }, [status, query, flagged, page, sender, device]);
 
   useEffect(() => {
     load();
@@ -437,15 +453,22 @@ export default function Dashboard() {
 
           {needsMigration && (
             <p className="mt-4 rounded-xl bg-gold/15 px-4 py-3 font-sans text-sm text-ink/80">
-              One-time setup needed: run <strong>supabase/migration-002-sender-safety.sql</strong> in the Supabase SQL Editor to turn on sender tags and network records.
+              One-time setup needed: run <strong>supabase/migration-002-sender-safety.sql</strong> and <strong>migration-003-device-and-location.sql</strong> in the Supabase SQL Editor to turn on sender tags and network records.
             </p>
           )}
-          {sender && (
+          {(sender || device) && (
             <p className="mt-4 flex items-center justify-between rounded-xl bg-forest/10 px-4 py-2 font-sans text-sm text-forest">
               <span>
-                Showing every letter from <strong className="font-mono">Sender #{sender}</strong>
+                Showing every letter from <strong className="font-mono">{sender ? `Sender #${sender}` : `Device #${device}`}</strong>
               </span>
-              <button type="button" onClick={() => setSender("")} className="font-semibold hover:underline">
+              <button
+                type="button"
+                onClick={() => {
+                  setSender("");
+                  setDevice("");
+                }}
+                className="font-semibold hover:underline"
+              >
                 Clear
               </button>
             </p>
@@ -464,6 +487,13 @@ export default function Dashboard() {
                 onDone={done}
                 onFilterSender={(tag) => {
                   setSender(tag);
+                  setDevice("");
+                  setStatus("all");
+                  setPage(0);
+                }}
+                onFilterDevice={(tag) => {
+                  setDevice(tag);
+                  setSender("");
                   setStatus("all");
                   setPage(0);
                 }}
