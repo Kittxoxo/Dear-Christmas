@@ -16,20 +16,15 @@ export default function Header() {
           <Link href="/find" className="hidden whitespace-nowrap rounded-full px-2.5 py-2 text-forest transition hover:bg-forest/5 md:inline-block md:px-4">
             Find a tree
           </Link>
-          <Link href="/write" className="whitespace-nowrap rounded-full bg-forest px-3.5 py-2 text-cream transition hover:bg-forest-deep sm:px-4">
+          <Link href="/write" className="hidden whitespace-nowrap rounded-full bg-forest px-4 py-2 text-cream transition hover:bg-forest-deep md:inline-block">
             Write a letter
+          </Link>
+          {/* Phones: Write a letter and All letters are on the page itself, so the green button is Find a tree */}
+          <Link href="/find" className="whitespace-nowrap rounded-full bg-forest px-3.5 py-2 text-cream transition hover:bg-forest-deep md:hidden">
+            Find a tree
           </Link>
         </div>
       </nav>
-      {/* Phones: the extra links get their own row */}
-      <div className="flex justify-center gap-2 px-5 pb-1 font-sans text-[13px] font-semibold md:hidden">
-        <Link href="/letters" className="rounded-full border border-forest/15 bg-white/60 px-4 py-1.5 text-forest transition hover:bg-white">
-          All letters
-        </Link>
-        <Link href="/find" className="rounded-full border border-forest/15 bg-white/60 px-4 py-1.5 text-forest transition hover:bg-white">
-          Find a tree
-        </Link>
-      </div>
     </header>
   );
 }
