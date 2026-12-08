@@ -1,7 +1,8 @@
 import type { Category } from "./constants";
 
 // Hand-drawn ornaments by Kitt Dumas (files in /public/art/ornaments).
-export const ORNAMENT_TYPES = ["red", "purple", "zigzag", "star", "bell", "candycane", "snowflake", "cat", "catgift"] as const;
+// The star is only used as the tree topper, never as a hanging ornament.
+export const ORNAMENT_TYPES = ["red", "purple", "zigzag", "bell", "candycane", "snowflake", "cat", "catgift"] as const;
 export type OrnamentType = (typeof ORNAMENT_TYPES)[number];
 
 export const ORNAMENT_COLORS = {
@@ -50,7 +51,7 @@ export function assignOrnament(category: Category | null): { type: OrnamentType;
 }
 
 /** Width/height of each ornament drawing, and whether it has its own hanging loop. */
-export const ORNAMENT_ART: Record<OrnamentType, { w: number; h: number; loop: boolean }> = {
+export const ORNAMENT_ART: Record<OrnamentType | "star", { w: number; h: number; loop: boolean }> = {
   red: { w: 167, h: 220, loop: true },
   purple: { w: 174, h: 220, loop: true },
   zigzag: { w: 179, h: 220, loop: true },
@@ -67,13 +68,13 @@ const LEGACY_TYPES: Record<string, OrnamentType> = {
   bauble: "red",
   striped: "zigzag",
   dotted: "purple",
-  star: "star",
+  star: "bell",
   bell: "bell",
   drop: "candycane",
   heart: "red",
   gift: "purple",
   snowflake: "snowflake",
-  fox: "star",
+  fox: "red",
 };
 
 export function safeType(t: string): OrnamentType {

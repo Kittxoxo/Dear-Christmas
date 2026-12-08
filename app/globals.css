@@ -95,6 +95,16 @@ body {
   50% { opacity: 0.55; transform: scale(1.15); }
 }
 
+.star-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: starTwinkle 3.2s ease-in-out infinite;
+}
+@keyframes starTwinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+  50% { transform: scale(1.07) rotate(4deg); filter: brightness(1.15); }
+}
+
 .tree-halo {
   animation: halo 6s ease-in-out infinite;
 }

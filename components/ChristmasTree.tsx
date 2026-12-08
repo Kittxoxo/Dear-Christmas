@@ -33,13 +33,6 @@ function tierPath(top: number, bottom: number, hw: number) {
   return d;
 }
 
-function starPoints(cx: number, cy: number, R: number, r: number) {
-  return Array.from({ length: 10 }, (_, i) => {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const rr = i % 2 === 0 ? R : r;
-    return `${(cx + Math.cos(a) * rr).toFixed(1)},${(cy + Math.sin(a) * rr).toFixed(1)}`;
-  }).join(" ");
-}
 
 const GARLAND_Y = [150, 225, 305, 385];
 // Hand-drawn gifts (art by Kitt Dumas): [file, x, width, height]
@@ -114,6 +107,12 @@ export default function ChristmasTree({ ornaments, onSelect, decorative, classNa
           <stop offset="0%" stopColor="#FFF1C4" />
           <stop offset="100%" stopColor="#D9AE57" />
         </linearGradient>
+        <radialGradient id={`starglow-${uid}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FFF6D8" stopOpacity="1" />
+          <stop offset="35%" stopColor="#FFE7B0" stopOpacity="0.75" />
+          <stop offset="70%" stopColor="#FFD98A" stopOpacity="0.28" />
+          <stop offset="100%" stopColor="#FFD98A" stopOpacity="0" />
+        </radialGradient>
         <filter id={`glow-${uid}`} x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="3" result="b" />
           <feMerge>
@@ -215,14 +214,17 @@ export default function ChristmasTree({ ornaments, onSelect, decorative, classNa
 
       {/* Star: unlit until the first letter is approved */}
       <g transform="translate(0 0)">
-        {lit && <circle cx={200} cy={52} r={30} fill="#FFE7B0" opacity={0.35} className="star-pulse" />}
-        <polygon
-          points={starPoints(200, 52, 22, 9.5)}
-          fill={lit ? `url(#star-${uid})` : "#F4EBD8"}
-          stroke={lit ? "#B48A3C" : "#CDBF9F"}
-          strokeWidth={1.2}
-          strokeLinejoin="round"
-          filter={lit ? `url(#glow-${uid})` : undefined}
+        {/* soft warm glow that pulses behind the star (brighter once letters arrive) */}
+        <circle cx={200} cy={52} r={58} fill={`url(#starglow-${uid})`} opacity={lit ? 1 : 0.6} className="star-pulse" />
+        {/* Kitt's hand-drawn star, used only as the tree topper */}
+        <image
+          href="/art/ornaments/star.png"
+          x={200 - 27}
+          y={52 - 26}
+          width={54}
+          height={51}
+          filter={`url(#glow-${uid})`}
+          className="star-twinkle"
         />
       </g>
     </svg>
