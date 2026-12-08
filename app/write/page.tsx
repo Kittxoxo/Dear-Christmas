@@ -40,16 +40,6 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
             </div>
           ))}
         </div>
-        <details className="mx-auto mt-5 max-w-xl text-center font-sans text-xs text-ink/55">
-          <summary className="cursor-pointer list-none underline decoration-dotted underline-offset-2 hover:text-ink/80">
-            For everyone&apos;s safety, some basic technical info is kept for 45 days. What info?
-          </summary>
-          <p className="mt-2 leading-relaxed">
-            Along with each letter we keep a random ID saved in your browser and an encrypted record of your network address, rough location (city) and
-            device type. It is deleted after 45 days. Council admins can only open it if a letter involves threats or serious harm, and every time they do
-            is logged. It is never shown to recipients or anyone else.
-          </p>
-        </details>
       </section>
     </div>
   );
