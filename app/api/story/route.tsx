@@ -38,7 +38,7 @@ export async function GET(req: Request) {
 
   const line1 = personal ? "Decorate" : "Decorate someone's";
   const line2 = personal ? `${personal.first}'s Christmas tree` : "Christmas tree";
-  const line2Size = line2.length > 22 ? 76 : 100;
+  const line2Size = Math.max(64, Math.min(100, Math.floor(1750 / line2.length)));
   const sub = personal
     ? personal.count > 0
       ? `${personal.count} anonymous letter${personal.count === 1 ? " is" : "s are"} already hanging. Add yours!`
@@ -83,9 +83,9 @@ export async function GET(req: Request) {
         <div style={{ display: "flex", marginTop: 28, fontSize: 30, letterSpacing: 9, color: "#F7B267", fontWeight: 700 }}>PROJECT: UNSENT LETTERS</div>
 
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: 70, fontSize: 100, lineHeight: 1.08, fontFamily: SERIF, fontStyle: "italic", fontWeight: 600 }}>
-          <div style={{ display: "flex" }}>{line1}</div>
-          <div style={{ display: "flex", fontSize: line2Size }}>{line2}</div>
-          <div style={{ display: "flex", color: "#F08A2C" }}>with letters</div>
+          <div style={{ display: "flex", justifyContent: "center", textAlign: "center" }}>{line1}</div>
+          <div style={{ display: "flex", justifyContent: "center", textAlign: "center", maxWidth: 960, fontSize: line2Size }}>{line2}</div>
+          <div style={{ display: "flex", justifyContent: "center", color: "#F08A2C" }}>with letters</div>
         </div>
         <div style={{ display: "flex", width: 140, height: 8, borderRadius: 4, background: "#FFFFFF", marginTop: 40 }} />
         <div style={{ display: "flex", textAlign: "center", justifyContent: "center", marginTop: 36, fontSize: 40, lineHeight: 1.35, color: "#FBF6EC", opacity: 0.9, maxWidth: 860 }}>
