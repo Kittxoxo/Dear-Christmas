@@ -29,12 +29,13 @@ export const NOTE_MAX = 1000;
 
 export const SHARE_MESSAGE = "Someone made your Christmas tree a little brighter!";
 
-export const PRIMARY_SITE_URL = "https://project-unsent-letters.vercel.app";
+export const PRIMARY_SITE_URL = "https://cscsoc-unsentletters.vercel.app";
 
 export function siteUrl(): string {
   const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
-  // The old dear-christmas address now redirects, so always share the new one.
-  if (fromEnv && !fromEnv.includes("dear-christmas.vercel.app")) return fromEnv;
+  // Old addresses (dear-christmas, project-unsent-letters) now redirect, so always share the new one.
+  const stale = !fromEnv || fromEnv.includes("dear-christmas.vercel.app") || fromEnv.includes("project-unsent-letters.vercel.app");
+  if (fromEnv && !stale) return fromEnv;
   if (process.env.VERCEL_ENV === "production" || fromEnv) return PRIMARY_SITE_URL;
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
   return "http://localhost:3000";
