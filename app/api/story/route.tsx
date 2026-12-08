@@ -29,12 +29,20 @@ export async function GET(req: Request) {
           fontFamily: "sans-serif",
         }}
       >
-        {/* orange + white candy stripe at the top */}
-        <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: 22, display: "flex" }}>
-          {Array.from({ length: 27 }, (_, i) => (
-            <div key={i} style={{ width: 40, height: 22, background: i % 2 === 0 ? "#F08A2C" : "#FFFFFF" }} />
-          ))}
-        </div>
+        {/* Kitt's lights photo, dimmed like the homepage so the text stays readable */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`${origin}/art/bg/lights.jpg`} width={1080} height={1920} alt="" style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, objectFit: "cover" }} />
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            width: 1080,
+            height: 1920,
+            display: "flex",
+            background: "linear-gradient(180deg, rgba(14,38,29,0.80) 0%, rgba(14,38,29,0.74) 50%, rgba(14,38,29,0.88) 100%)",
+          }}
+        />
         {SNOW.map(([x, y, r], i) => (
           <div key={i} style={{ position: "absolute", left: x, top: y, width: r * 2, height: r * 2, borderRadius: r, background: "rgba(255,255,255,.75)" }} />
         ))}
