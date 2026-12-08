@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { normalizeName, slugify } from "@/lib/names";
+import { createPortal } from "react-dom";
+import { normalizeName } from "@/lib/names";
 
 export interface TreeResult {
   name: string;
@@ -42,6 +43,7 @@ export default function SearchBox({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [loading, setLoading] = useState(false);
+  const [missing, setMissing] = useState<string | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -92,17 +94,28 @@ export default function SearchBox({
     }
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (active >= 0 && results[active]) return choose(results[active]);
-    if (mode === "navigate" && q.trim()) {
-      const exact = results.find((r) => r.name.toLowerCase() === q.trim().toLowerCase());
-      if (exact) return choose(exact);
-      if (results.length === 1) return choose(results[0]);
-      // No approved tree yet: open their (still empty) tree page, which explains
-      // that letters are reviewed first and invites the first letter.
-      const slug = slugify(normalizeName(q));
-      if (slug) router.push(`/tree/${slug}`);
+    const term = q.trim();
+    if (mode !== "navigate" || !term) return;
+
+    // Make sure we have fresh results for exactly what was typed.
+    let list = results;
+    try {
+      const res = await fetch(`/api/recipients/search?q=${encodeURIComponent(term)}`);
+      list = ((await res.json()) as { results: TreeResult[] }).results ?? [];
+      setResults(list);
+    } catch {
+      /* use what we have */
     }
+
+    const n = normalizeName(term);
+    const exact = list.find((r) => normalizeName(r.name) === n);
+    if (exact) return choose(exact);
+    if (list.length === 1) return choose(list[0]);
+    if (list.length > 1) return setOpen(true); // let them pick from the suggestions
+    setOpen(false);
+    setMissing(term);
   };
 
   const big = size === "lg";
@@ -113,7 +126,7 @@ export default function SearchBox({
         role="search"
         onSubmit={(e) => {
           e.preventDefault();
-          submit();
+          void submit();
         }}
         className={`flex items-center gap-2 rounded-full border border-[#DCCDAE] bg-white/90 shadow-card backdrop-blur transition focus-within:border-forest focus-within:ring-4 focus-within:ring-forest/10 ${big ? "p-1.5 pl-5" : "p-1 pl-4"}`}
       >
@@ -193,6 +206,37 @@ export default function SearchBox({
           )}
         </ul>
       )}
+
+      {missing &&
+        createPortal(
+          <div
+            className="fade-in fixed inset-0 z-[90] grid place-items-center bg-forest-night/70 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="no-tree-title"
+            onClick={(e) => e.target === e.currentTarget && setMissing(null)}
+          >
+            <div className="rise w-full max-w-sm rounded-[28px] bg-cream px-6 pb-6 pt-7 text-center shadow-[0_30px_60px_-25px_rgba(0,0,0,.6)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/art/snoopy/snowman.png" alt="" width={302} height={420} className="mx-auto h-28 w-auto" />
+              <h2 id="no-tree-title" className="mt-3 font-serif text-2xl font-semibold italic text-forest">
+                No tree for “{missing}” yet
+              </h2>
+              <p className="mt-2 font-sans text-sm text-ink/65">
+                Nobody has hung a letter for {missing} yet, or their letters are still being reviewed. Check the spelling, or be the first to write one!
+              </p>
+              <div className="mt-5 grid gap-2">
+                <a href={`/write?to=${encodeURIComponent(missing)}`} className="btn-primary w-full">
+                  Write {missing.split(" ")[0]} a letter
+                </a>
+                <button type="button" onClick={() => setMissing(null)} className="btn-ghost w-full" autoFocus>
+                  Try another name
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
