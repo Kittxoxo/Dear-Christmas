@@ -31,7 +31,7 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
         <div className="grid gap-4 sm:grid-cols-3">
           {[
             { title: "Anonymous to everyone", body: "No sender names, no accounts. Recipients and visitors never see who wrote a letter." },
-            { title: "Kept safe", body: "Council admins approve each letter first. To stop abuse, we keep an anonymous device ID saved in your browser, plus an encrypted record of your network, rough location (city) and device for 45 days. Admins open it only for threats or serious harm, and every look is logged." },
+            { title: "Kept safe", body: "Council admins read every letter before it goes up, so every tree stays kind." },
             { title: "One letter, one ornament", body: "Every approved letter becomes exactly one ornament on the recipient's tree." },
           ].map((c) => (
             <div key={c.title} className="card px-5 py-6 text-center">
@@ -40,6 +40,16 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
             </div>
           ))}
         </div>
+        <details className="mx-auto mt-5 max-w-xl text-center font-sans text-xs text-ink/55">
+          <summary className="cursor-pointer list-none underline decoration-dotted underline-offset-2 hover:text-ink/80">
+            For everyone&apos;s safety, some basic technical info is kept for 45 days. What info?
+          </summary>
+          <p className="mt-2 leading-relaxed">
+            Along with each letter we keep a random ID saved in your browser and an encrypted record of your network address, rough location (city) and
+            device type. It is deleted after 45 days. Council admins can only open it if a letter involves threats or serious harm, and every time they do
+            is logged. It is never shown to recipients or anyone else.
+          </p>
+        </details>
       </section>
     </div>
   );

@@ -251,8 +251,7 @@ export default function WriteForm({ initialTo = "" }: { initialTo?: string }) {
         <div className="mt-8 flex flex-col items-center gap-4 border-t border-dashed border-[#E2D2AF] pt-6 sm:flex-row sm:justify-between">
           <p className="font-sans text-sm text-ink/70">
             <span>
-              Your letter is <strong>anonymous</strong>: we never ask for your name, and no one sees who wrote it. For safety, the council keeps an encrypted
-              record of your network, rough location and device for 45 days, opened only for threats or serious harm.
+              Your letter is <strong>anonymous</strong>. We never ask for your name, and no one sees who wrote it.
             </span>
           </p>
           <button type="submit" disabled={submitting || (touched && !canSend)} className="btn-primary w-full shrink-0 sm:w-auto">
