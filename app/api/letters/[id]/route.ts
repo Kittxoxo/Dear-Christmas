@@ -10,7 +10,7 @@ export const GET = safe(async function getHandler(_req: Request, { params }: { p
 
   const { data, error: err } = await db()
     .from("public_ornaments")
-    .select("letter_id, letter_category, letter_content, ornament_type, ornament_color, ornament_seed")
+    .select("letter_id, letter_category, letter_content, ornament_type, ornament_color, ornament_seed, signoff_name")
     .eq("letter_id", id)
     .maybeSingle();
 
@@ -21,6 +21,7 @@ export const GET = safe(async function getHandler(_req: Request, { params }: { p
     id: data.letter_id,
     category: data.letter_category,
     content: data.letter_content,
+    signoff: data.signoff_name ?? null,
     ornament: { type: data.ornament_type, color: data.ornament_color, seed: data.ornament_seed },
   });
 });

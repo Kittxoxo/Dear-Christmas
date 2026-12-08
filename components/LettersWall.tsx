@@ -86,7 +86,7 @@ export default function LettersWall({ initial, initialHasMore }: { initial: Wall
                   <OrnamentIcon type={l.type} color={l.color} seed={l.seed} size={46} className="-mt-5 shrink-0" />
                 </div>
                 <p className={`mt-3 whitespace-pre-wrap break-words font-hand text-[22px] leading-[1.4] text-ink ${long ? "line-clamp-[8]" : ""}`}>{l.content}</p>
-                <p className="mt-4 text-right font-hand text-xl text-berry">— someone who wanted you to know ♡</p>
+                <p className="mt-4 text-right font-hand text-xl text-berry">— {l.signoff ? l.signoff : "someone who wanted you to know"} ♡</p>
                 <div className="mt-auto flex items-center justify-between gap-2 border-t border-dashed border-[#DCCBA6] pt-3 font-sans text-sm">
                   <Link href={`/tree/${l.recipient.slug}`} className="font-semibold text-forest hover:underline">
                     {l.recipient.name.split(" ")[0]}&apos;s tree →

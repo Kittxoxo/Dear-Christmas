@@ -48,6 +48,8 @@ export default function WriteForm({ initialTo = "" }: { initialTo?: string }) {
   const [suggestions, setSuggestions] = useState<TreeResult[]>([]);
   const [content, setContent] = useState("");
   const [website, setWebsite] = useState(""); // honeypot
+  const [signMode, setSignMode] = useState<"anonymous" | "name">("anonymous");
+  const [signName, setSignName] = useState("");
   const [touched, setTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -66,9 +68,10 @@ export default function WriteForm({ initialTo = "" }: { initialTo?: string }) {
   const trimmed = content.trim();
   const contentError =
     trimmed.length < LETTER_MIN ? `Write at least ${LETTER_MIN} characters.` : trimmed.length > LETTER_MAX ? `Please keep it under ${LETTER_MAX} characters.` : null;
-  const hint = useMemo(() => writerHint(`${to}\n${content}`), [to, content]);
+  const hint = useMemo(() => writerHint(`${to}\n${content}\n${signMode === "name" ? signName : ""}`), [to, content, signMode, signName]);
+  const signCheck = signMode === "name" ? validateRecipientName(signName) : ({ ok: true, value: "" } as const);
   const remaining = LETTER_MAX - content.length;
-  const canSend = nameCheck.ok && !contentError && !submitting;
+  const canSend = nameCheck.ok && !contentError && signCheck.ok && !submitting;
 
   // "Did you mean…?" — an existing tree whose name is close but not identical.
   const nearMatch = useMemo(() => {
@@ -96,6 +99,7 @@ export default function WriteForm({ initialTo = "" }: { initialTo?: string }) {
           content,
           clientToken: token.current,
           deviceId: deviceId(),
+          signoff: signMode === "name" ? signName.trim() : "",
           startedAt: startedAt.current,
           website,
         }),
@@ -118,6 +122,8 @@ export default function WriteForm({ initialTo = "" }: { initialTo?: string }) {
     setTo("");
     setPicked(null);
     setContent("");
+    setSignMode("anonymous");
+    setSignName("");
     setTouched(false);
     token.current = newToken();
     startedAt.current = Date.now();
@@ -238,7 +244,7 @@ export default function WriteForm({ initialTo = "" }: { initialTo?: string }) {
           </div>
           <div className="mt-2 flex flex-wrap items-start justify-between gap-2 font-sans text-sm">
             <p id="letter-help" className={touched && contentError ? "text-berry" : "text-ink/50"}>
-              {touched && contentError ? contentError : "Be kind, be honest. No names of the sender, phone numbers or socials, please."}
+              {touched && contentError ? contentError : "Be kind, be honest. Please leave out phone numbers and socials."}
             </p>
             <p id="letter-count" className={`tabular-nums ${remaining < 50 ? "font-semibold text-berry" : "text-ink/50"}`} aria-live="polite">
               {content.length} / {LETTER_MAX}
@@ -247,11 +253,59 @@ export default function WriteForm({ initialTo = "" }: { initialTo?: string }) {
           {hint && <p className="fade-in mt-3 rounded-2xl border border-gold/40 bg-gold/10 px-4 py-3 font-sans text-sm text-ink/80">{hint}</p>}
         </div>
 
+        {/* 3. Sign-off */}
+        <fieldset className="mt-7">
+          <legend className="eyebrow">3 · How do you want to sign it?</legend>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {(
+              [
+                ["anonymous", "Stay anonymous", "Signed “someone who wanted you to know”"],
+                ["name", "Sign with a name", "Your name, a nickname, or initials"],
+              ] as const
+            ).map(([value, title, sub]) => (
+              <label
+                key={value}
+                className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 px-4 py-3 transition ${
+                  signMode === value ? "border-forest bg-forest/5" : "border-[#E2D2AF] bg-white/60 hover:border-forest/30"
+                }`}
+              >
+                <input type="radio" name="signoff" value={value} checked={signMode === value} onChange={() => setSignMode(value)} className="mt-1 h-4 w-4 accent-[#1F4D3A]" />
+                <span>
+                  <span className="block font-sans text-sm font-bold text-forest">{title}</span>
+                  <span className="block font-sans text-xs text-ink/55">{sub}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+          {signMode === "name" && (
+            <div className="fade-in mt-3">
+              <input
+                value={signName}
+                onChange={(e) => setSignName(e.target.value)}
+                maxLength={40}
+                placeholder="e.g. your blockmate, Ate Joy, J.D."
+                className="field"
+                aria-label="Name to sign your letter with"
+              />
+              {touched && !signCheck.ok && <p className="mt-1 font-sans text-sm text-berry">{signCheck.error}</p>}
+            </div>
+          )}
+          <p className="mt-3 text-right font-hand text-2xl text-berry">
+            — {signMode === "name" && signName.trim() ? signName.trim() : "someone who wanted you to know"} ♡
+          </p>
+        </fieldset>
+
         {/* Anonymity + send */}
         <div className="mt-8 flex flex-col items-center gap-4 border-t border-dashed border-[#E2D2AF] pt-6 sm:flex-row sm:justify-between">
           <p className="font-sans text-sm text-ink/70">
             <span>
-              Your letter is <strong>anonymous</strong>. We never ask for your name, and no one sees who wrote it.
+              {signMode === "name" ? (
+                <>Your letter will be signed with the name you chose. Nothing else about you is shown.</>
+              ) : (
+                <>
+                  Your letter is <strong>anonymous</strong>. We never ask for your name, and no one sees who wrote it.
+                </>
+              )}
             </span>
           </p>
           <button type="submit" disabled={submitting || (touched && !canSend)} className="btn-primary w-full shrink-0 sm:w-auto">

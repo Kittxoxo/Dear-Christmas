@@ -6,6 +6,7 @@ export interface LetterContent {
   id: string;
   category: string | null;
   content: string;
+  signoff?: string | null;
   ornament: { type: OrnamentType; color: OrnamentColor; seed: number };
 }
 
@@ -31,7 +32,7 @@ export default function LetterCard({ letter, to, footer }: { letter: LetterConte
 
       <div className="mt-5 whitespace-pre-wrap break-words font-hand text-[23px] leading-[1.45] text-ink sm:text-[25px]">{letter.content}</div>
 
-      <p className="mt-8 text-right font-hand text-2xl text-berry">— someone who wanted you to know ♡</p>
+      <p className="mt-8 text-right font-hand text-2xl text-berry">— {letter.signoff ? letter.signoff : "someone who wanted you to know"} ♡</p>
       {footer && <div className="mt-6 border-t border-dashed border-[#DCCBA6] pt-4">{footer}</div>}
     </article>
   );

@@ -14,6 +14,7 @@ interface Body {
   content?: unknown;
   clientToken?: unknown;
   deviceId?: unknown;
+  signoff?: unknown;
   startedAt?: unknown;
   website?: unknown; // honeypot: real people never see or fill this field
 }
@@ -39,6 +40,14 @@ export const POST = safe(async function postHandler(req: Request) {
   const content = typeof body.content === "string" ? body.content.replace(/\r\n/g, "\n").replace(/\n{4,}/g, "\n\n\n").trim() : "";
   if (content.length < LETTER_MIN) return error(`Your letter needs at least ${LETTER_MIN} characters.`);
   if (content.length > LETTER_MAX) return error(`Letters can be up to ${LETTER_MAX} characters.`);
+
+  // Optional sign-off name (blank = anonymous)
+  let signoff: string | null = null;
+  if (typeof body.signoff === "string" && body.signoff.trim() !== "") {
+    const v = validateRecipientName(body.signoff);
+    if (!v.ok) return error(v.error.replace("Names", "Your name").replace("The name", "Your name"));
+    signoff = v.value;
+  }
 
   let category: Category | null = null;
   if (body.category !== undefined && body.category !== null && body.category !== "") {
@@ -77,7 +86,7 @@ export const POST = safe(async function postHandler(req: Request) {
     p_ornament_type: ornament.type,
     p_ornament_color: ornament.color,
     p_ornament_seed: ornament.seed,
-    p_flags: flagKinds(`${name.value}\n${content}`),
+    p_flags: flagKinds(`${name.value}\n${content}\n${signoff ?? ""}`),
     p_client_token: body.clientToken,
   });
 
@@ -95,6 +104,10 @@ export const POST = safe(async function postHandler(req: Request) {
     ornament_seed: number;
     duplicate: boolean;
   };
+
+  if (signoff && !row.duplicate) {
+    await db().from("letters").update({ signoff_name: signoff }).eq("letter_id", row.letter_id);
+  }
 
   // Safety record for the council (anonymous tag + encrypted network info, kept 45 days).
   if (!row.duplicate) {

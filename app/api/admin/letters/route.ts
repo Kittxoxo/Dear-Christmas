@@ -26,7 +26,7 @@ export const GET = safe(async function getHandler(req: Request) {
   let query = db()
     .from("letters")
     .select(
-      `letter_id, letter_category, letter_content, submission_date, moderation_status, ornament_type, ornament_color, ornament_seed, flags, moderation_note, reviewed_at, approved_at, recipients!inner(recipient_id, recipient_name, slug, normalized_name), ${needInner ? "sender_records!inner(sender_tag, device_tag)" : "sender_records(sender_tag, device_tag)"}`,
+      `letter_id, letter_category, letter_content, signoff_name, submission_date, moderation_status, ornament_type, ornament_color, ornament_seed, flags, moderation_note, reviewed_at, approved_at, recipients!inner(recipient_id, recipient_name, slug, normalized_name), ${needInner ? "sender_records!inner(sender_tag, device_tag)" : "sender_records(sender_tag, device_tag)"}`,
       { count: "exact" },
     )
     .order("submission_date", { ascending: status === "pending" })

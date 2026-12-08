@@ -12,6 +12,7 @@ interface AdminLetter {
   letter_id: string;
   letter_category: string | null;
   letter_content: string;
+  signoff_name: string | null;
   submission_date: string;
   moderation_status: Exclude<Status, "all">;
   ornament_type: string;
@@ -248,6 +249,7 @@ function LetterRow({ letter, onDone, onFilterSender, onFilterDevice }: { letter:
 
         <div className="paper mt-3 rounded-2xl border border-[#EADBBB] px-4 py-3">
           <Highlighted text={letter.letter_content} />
+          <p className="mt-2 text-right font-hand text-xl text-berry">— {letter.signoff_name ?? "anonymous"}</p>
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">

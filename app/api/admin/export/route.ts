@@ -8,6 +8,7 @@ type Row = {
   letter_id: string;
   letter_category: string | null;
   letter_content: string;
+  signoff_name: string | null;
   submission_date: string;
   moderation_status: string;
   approved_at: string | null;
@@ -38,7 +39,7 @@ export const GET = safe(async function getHandler(req: Request) {
     const { data, error: err } = await db()
       .from("letters")
       .select(
-        "letter_id, letter_category, letter_content, submission_date, moderation_status, approved_at, reviewed_at, flags, moderation_note, recipients(recipient_name, slug)",
+        "letter_id, letter_category, letter_content, signoff_name, submission_date, moderation_status, approved_at, reviewed_at, flags, moderation_note, recipients(recipient_name, slug)",
       )
       .order("submission_date", { ascending: true })
       .range(from, from + pageSize - 1);
@@ -47,7 +48,7 @@ export const GET = safe(async function getHandler(req: Request) {
     if (!data || data.length < pageSize) break;
   }
 
-  const header = ["Recipient", "Tree link", "Status", "Category", "Letter", "Submitted", "Approved", "Reviewed", "Auto flags", "Internal note", "Letter ID"];
+  const header = ["Recipient", "Tree link", "Status", "Category", "Letter", "Signed as", "Submitted", "Approved", "Reviewed", "Auto flags", "Internal note", "Letter ID"];
   const lines = [header.map(cell).join(",")];
   for (const r of rows) {
     lines.push(
@@ -57,6 +58,7 @@ export const GET = safe(async function getHandler(req: Request) {
         r.moderation_status,
         r.letter_category,
         r.letter_content,
+        r.signoff_name ?? "Anonymous",
         r.submission_date,
         r.approved_at,
         r.reviewed_at,

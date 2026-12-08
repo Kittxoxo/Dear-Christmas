@@ -30,7 +30,7 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
       <section id="privacy" className="mx-auto mt-16 max-w-3xl scroll-mt-24">
         <div className="grid gap-4 sm:grid-cols-3">
           {[
-            { title: "Anonymous to everyone", body: "No sender names, no accounts. Recipients and visitors never see who wrote a letter." },
+            { title: "Your choice", body: "Stay anonymous, or sign with a name if you want. No accounts, and nothing else about you is ever shown." },
             { title: "Kept safe", body: "Council admins read every letter before it goes up, so every tree stays kind." },
             { title: "One letter, one ornament", body: "Every approved letter becomes exactly one ornament on the recipient's tree." },
           ].map((c) => (

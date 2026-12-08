@@ -91,6 +91,7 @@ export interface WallLetter {
   seed: number;
   approvedAt: string;
   content: string;
+  signoff: string | null;
   recipient: { name: string; slug: string };
 }
 
@@ -100,7 +101,7 @@ export async function getRecentLetters(page = 0, pageSize = 24): Promise<{ lette
   const from = page * pageSize;
   const { data: rows, error } = await supabase
     .from("public_ornaments")
-    .select("letter_id, recipient_id, letter_content, ornament_type, ornament_color, ornament_seed, approved_at")
+    .select("letter_id, recipient_id, letter_content, ornament_type, ornament_color, ornament_seed, approved_at, signoff_name")
     .order("approved_at", { ascending: false })
     .order("letter_id", { ascending: false })
     .range(from, from + pageSize); // one extra row tells us if there's another page
@@ -127,6 +128,7 @@ export async function getRecentLetters(page = 0, pageSize = 24): Promise<{ lette
         seed: r.ornament_seed as number,
         approvedAt: r.approved_at as string,
         content: r.letter_content as string,
+        signoff: (r.signoff_name as string | null) ?? null,
         recipient: names.get(r.recipient_id as string)!,
       })),
   };

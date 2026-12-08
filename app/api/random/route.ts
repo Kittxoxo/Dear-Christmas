@@ -16,6 +16,7 @@ export const GET = safe(async function getHandler(req: Request) {
       id: row.letter_id,
       category: row.letter_category,
       content: row.letter_content,
+      signoff: row.signoff_name ?? null,
       ornament: { type: row.ornament_type, color: row.ornament_color, seed: row.ornament_seed },
       recipient: showRecipient ? { name: row.recipient_name, slug: row.slug } : null,
     },

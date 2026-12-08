@@ -481,3 +481,14 @@ grant execute on function public.purge_old_sender_records() to service_role;
 alter table public.sender_records add column if not exists device_tag text;
 alter table public.sender_records add column if not exists location_encrypted text;
 create index if not exists sender_records_device on public.sender_records (device_tag);
+
+-- Optional sign-off name (same as migration-004-signoff.sql)
+alter table public.letters add column if not exists signoff_name text
+  check (signoff_name is null or char_length(signoff_name) between 1 and 40);
+
+create or replace view public.public_ornaments as
+  select l.letter_id, l.recipient_id, l.letter_category, l.letter_content,
+         l.ornament_type, l.ornament_color, l.ornament_seed, l.approved_at,
+         l.signoff_name
+  from public.letters l
+  where l.moderation_status = 'approved';
