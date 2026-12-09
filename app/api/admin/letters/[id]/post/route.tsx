@@ -143,6 +143,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
                 width: TEXT_BOX.w,
                 height: TEXT_BOX.h,
                 display: "flex",
+                alignItems: total === 1 ? "center" : "flex-start", // short letters sit in the middle of the card
                 fontFamily: HAND,
                 fontSize: layout.fontSize,
                 lineHeight: layout.lineHeight,

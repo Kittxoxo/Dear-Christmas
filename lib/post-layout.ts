@@ -8,7 +8,7 @@
 export const POST_SIZE = 1080;
 /** Width and height of the area the letter text can use inside the card. */
 export const TEXT_BOX = { w: 820, h: 560 };
-const SIZES = [62, 56, 50, 46, 42]; // try the biggest first for single-page letters
+const SIZES = [84, 74, 66, 58, 52, 46, 42]; // try the biggest first for single-page letters
 const MULTI_SIZE = 42; // size used when the letter needs several pages
 const LINE_HEIGHT = 1.42;
 const CHAR_W = 0.38; // average Caveat character width (em), a little on the safe side
