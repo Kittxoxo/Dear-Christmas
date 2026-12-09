@@ -1,5 +1,6 @@
 "use client";
 
+import { layoutPost, postFileName } from "@/lib/post-layout";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FLAG_LABELS, scanText, type FlagKind } from "@/lib/moderation";
@@ -156,6 +157,20 @@ function LetterRow({ letter, onDone, onFilterSender, onFilterDevice }: { letter:
   const [err, setErr] = useState<string | null>(null);
   const [history, setHistory] = useState<HistoryRow[] | null>(null);
   const [more, setMore] = useState(false);
+  const [showPost, setShowPost] = useState(false);
+  const postPages = layoutPost(letter.letter_content).pages.length;
+  const postUrl = (page: number, download = false) => `/api/admin/letters/${letter.letter_id}/post?page=${page}${download ? "&download=1" : ""}`;
+  const downloadAllPages = async () => {
+    for (let p = 1; p <= postPages; p++) {
+      const a = document.createElement("a");
+      a.href = postUrl(p, true);
+      a.download = postFileName(letter.recipients.recipient_name, letter.letter_id, p, postPages);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      await new Promise((r) => setTimeout(r, 900));
+    }
+  };
 
   const act = async (action: "approve" | "reject" | "archive" | "restore" | "note") => {
     setBusy(true);
@@ -273,12 +288,45 @@ function LetterRow({ letter, onDone, onFilterSender, onFilterDevice }: { letter:
               ↺ Back to pending
             </button>
           )}
-          <button type="button" onClick={() => setMore((m) => !m)} className={`${btn} ml-auto text-ink/60 hover:bg-ink/5`} aria-expanded={more}>
+          <button type="button" onClick={() => setShowPost((v) => !v)} className={`${btn} ml-auto border border-forest/25 text-forest hover:bg-forest/5`} aria-expanded={showPost}>
+            {showPost ? "Hide post" : `Post image${postPages > 1 ? ` (${postPages})` : ""}`}
+          </button>
+          <button type="button" onClick={() => setMore((m) => !m)} className={`${btn} text-ink/60 hover:bg-ink/5`} aria-expanded={more}>
             {more ? "Less ▴" : "More ▾"}
           </button>
         </div>
 
         {err && <p className="mt-2 font-sans text-sm font-semibold text-berry">{err}</p>}
+
+        {showPost && (
+          <div className="fade-in mt-3 rounded-2xl bg-ink/[0.03] p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-sans text-sm text-ink/70">
+                {postPages > 1 ? `${postPages} square pages (post them together as one carousel).` : "One square image, ready for Facebook."}
+              </p>
+              <button type="button" onClick={downloadAllPages} className={`${btn} bg-forest text-cream hover:bg-forest-deep`}>
+                ⬇ Download{postPages > 1 ? ` all ${postPages}` : ""}
+              </button>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {Array.from({ length: postPages }, (_, i) => i + 1).map((p) => (
+                <a
+                  key={p}
+                  href={postUrl(p, true)}
+                  download={postFileName(letter.recipients.recipient_name, letter.letter_id, p, postPages)}
+                  className="group block overflow-hidden rounded-xl border border-ink/10 bg-white"
+                  title={`Download page ${p}`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={postUrl(p)} alt={`Post page ${p}`} loading="lazy" className="aspect-square w-full bg-forest/10 object-cover" />
+                  <span className="block px-2 py-1 text-center font-sans text-xs font-bold text-forest group-hover:underline">
+                    {postPages > 1 ? `Page ${p} ⬇` : "Download ⬇"}
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
 
         {more && (
           <div className="fade-in mt-3 rounded-2xl bg-ink/[0.03] p-3">
