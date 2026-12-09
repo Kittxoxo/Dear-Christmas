@@ -1,12 +1,13 @@
 import Link from "next/link";
 import ChristmasTree from "@/components/ChristmasTree";
+import HomeLetters from "@/components/HomeLetters";
 import ShareStoryCard from "@/components/ShareStoryCard";
 import SearchBox from "@/components/SearchBox";
 import Snowfall from "@/components/Snowfall";
 import StatsCounter from "@/components/StatsCounter";
-import { COUNCIL_SHORT, UNIVERSITY } from "@/lib/constants";
+import { COUNCIL_SHORT, HOME_PAGE_SIZE, UNIVERSITY } from "@/lib/constants";
 import { ORNAMENT_COLOR_KEYS, ORNAMENT_TYPES, seeded } from "@/lib/ornaments";
-import { getStats } from "@/lib/public-data";
+import { getRecentLetters, getStats } from "@/lib/public-data";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,10 @@ const STEPS = [
 ] as const;
 
 export default async function Home() {
-  const stats = await getStats();
+  const [stats, firstLetters] = await Promise.all([
+    getStats(),
+    getRecentLetters(0, HOME_PAGE_SIZE).catch(() => ({ letters: [], total: 0, hasMore: false })),
+  ]);
 
   return (
     <>
@@ -102,6 +106,11 @@ export default async function Home() {
       <section className="relative z-0 mx-auto -mt-2 max-w-5xl px-5 pt-12 sm:px-8">
         <p className="mb-4 text-center font-serif text-lg italic text-forest/80">The School of Computing, glowing a little brighter:</p>
         <StatsCounter initial={stats} />
+      </section>
+
+      {/* ── Newest letters, paged and kept up to date ───── */}
+      <section className="mx-auto max-w-6xl px-5 pt-20 sm:px-8" id="letters">
+        <HomeLetters initial={{ letters: firstLetters.letters, total: firstLetters.total }} />
       </section>
 
       {/* ── Share on Instagram stories ───────────────────── */}

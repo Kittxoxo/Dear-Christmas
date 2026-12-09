@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { fetchJson } from "@/lib/fetch-json";
 import type { WallLetter } from "@/lib/public-data";
 import LetterModal from "./LetterModal";
-import { OrnamentIcon } from "./Ornament";
+import WallLetterCard from "./WallLetterCard";
 
 /** Every approved letter as an ornament with the recipient's name, newest first. */
 export default function LettersWall({ initial, initialHasMore }: { initial: WallLetter[]; initialHasMore: boolean }) {
@@ -72,35 +72,11 @@ export default function LettersWall({ initial, initialHasMore }: { initial: Wall
   return (
     <>
       <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {letters.map((l, i) => {
-          const long = l.content.length > 320 || l.content.split("\n").length > 8;
-          return (
-            <li key={l.id} className="rise" style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
-              <article className="paper relative flex h-full flex-col overflow-hidden rounded-[22px] border border-[#E6D6B5] px-6 pb-5 pt-7 shadow-card transition hover:-translate-y-1 hover:shadow-glow">
-                <div
-                  className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-[repeating-linear-gradient(90deg,#B3282D_0_14px,#FFFAF0_14px_22px,#2F6B4F_22px_36px,#FFFAF0_36px_44px)] opacity-80"
-                  aria-hidden="true"
-                />
-                <div className="flex items-start justify-between gap-3">
-                  <p className="font-hand text-3xl leading-tight text-forest">Dear {l.recipient.name},</p>
-                  <OrnamentIcon type={l.type} color={l.color} seed={l.seed} size={46} className="-mt-5 shrink-0" />
-                </div>
-                <p className={`mt-3 whitespace-pre-wrap break-words font-hand text-[22px] leading-[1.4] text-ink ${long ? "line-clamp-[8]" : ""}`}>{l.content}</p>
-                <p className="mt-4 text-right font-hand text-xl text-berry">— {l.signoff ? l.signoff : "someone who wanted you to know"} ♡</p>
-                <div className="mt-auto flex items-center justify-between gap-2 border-t border-dashed border-[#DCCBA6] pt-3 font-sans text-sm">
-                  <Link href={`/tree/${l.recipient.slug}`} className="font-semibold text-forest hover:underline">
-                    {l.recipient.name.split(" ")[0]}&apos;s tree →
-                  </Link>
-                  {long && (
-                    <button type="button" onClick={() => setOpen(i)} className="font-semibold text-berry hover:underline">
-                      Read the whole letter
-                    </button>
-                  )}
-                </div>
-              </article>
-            </li>
-          );
-        })}
+        {letters.map((l, i) => (
+          <li key={l.id} className="rise" style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
+            <WallLetterCard letter={l} onOpen={() => setOpen(i)} />
+          </li>
+        ))}
       </ul>
 
       {hasMore && (

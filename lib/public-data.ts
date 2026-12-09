@@ -96,12 +96,12 @@ export interface WallLetter {
 }
 
 /** Approved letters only, newest approval first (for the "All letters" wall). */
-export async function getRecentLetters(page = 0, pageSize = 24): Promise<{ letters: WallLetter[]; hasMore: boolean }> {
+export async function getRecentLetters(page = 0, pageSize = 24): Promise<{ letters: WallLetter[]; hasMore: boolean; total: number }> {
   const supabase = db();
   const from = page * pageSize;
-  const { data: rows, error } = await supabase
+  const { data: rows, error, count } = await supabase
     .from("public_ornaments")
-    .select("letter_id, recipient_id, letter_content, ornament_type, ornament_color, ornament_seed, approved_at, signoff_name")
+    .select("letter_id, recipient_id, letter_content, ornament_type, ornament_color, ornament_seed, approved_at, signoff_name", { count: "exact" })
     .order("approved_at", { ascending: false })
     .order("letter_id", { ascending: false })
     .range(from, from + pageSize); // one extra row tells us if there's another page
@@ -119,6 +119,7 @@ export async function getRecentLetters(page = 0, pageSize = 24): Promise<{ lette
 
   return {
     hasMore,
+    total: count ?? from + list.length,
     letters: pageRows
       .filter((r) => names.has(r.recipient_id as string))
       .map((r) => ({

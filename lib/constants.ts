@@ -40,3 +40,6 @@ export function siteUrl(): string {
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
   return "http://localhost:3000";
 }
+
+/** Letters per page in the homepage letters section. */
+export const HOME_PAGE_SIZE = 9;
